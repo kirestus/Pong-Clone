@@ -1,6 +1,7 @@
 #include <headers/collisionSystem.h>
 #include<headers/gameStateSystem.h>
 #include <cassert>
+#include <iostream>
 
 //static global variables 
 static constexpr float g_fSWEET_SPOT_SIZE = 20.0f;
@@ -119,6 +120,8 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
             //ignore multiple collisions with a single paddle
             return;
         }
+        //TODO: look this over at some point, i thi
+
         const bool bIsCollidingWithP1 = eCollidingwith == eCollisionType::CollisionWithPlayer1 ? true : false; 
         const std::shared_ptr<Bat> pBat = bIsCollidingWithP1 ? rTuple.pBat1 : rTuple.pBat2 ;
         const eBallState eBallGoingDir = bIsCollidingWithP1 ? eBallState::RIGHT : eBallState::LEFT;
@@ -130,10 +133,6 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         const bool bIsHittingSweetSpot = fCollisionDelta < g_fSWEET_SPOT_SIZE; //TODO: make this a global variable somewhere
         rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
 
-        constexpr int16 iRandomSpread(500); // add a bit of randomness to each hit
-        
-        const float fNewYSpeed = bIsHittingSweetSpot ? pBat->GetVelocity()*1.25f + rTuple.pBall->GetYSpeed() : pBat->GetVelocity() + rTuple.pBall->GetYSpeed()+CreateRandomAngle(iRandomSpread) ; 
-        rTuple.pBall->SetYSpeed(fNewYSpeed); 
         rTuple.pBall->SetDesiredBallState(eBallGoingDir);
         rTuple.pBall->StateMachine();
         pBat->SetLastHitFrame(iSimFrame);
@@ -148,10 +147,14 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
     }
     case eCollisionType::CollisionWithWall:
     {
-        rTuple.pBall->OnWallCollision(true, rTuple.fScreenHeight);
 
+        const int iLastHitWall = rTuple.pCogGameState->GetSimFrameWallWasHit();
+        const int iSimFrame = rTuple.pCogGameState->GetCurrentSimFrame();
+
+        rTuple.pBall->OnWallCollision(true, rTuple.fScreenHeight);
         bool bHitTop =  rTuple.pBall->GetDesiredBallState() == eBallState::HitTopWall;
         rTuple.pCogGameState->SetBallLastHitTop(bHitTop);
+
 
         if (rTuple.pCogGameState->GetShouldPlaySFX())
         {
@@ -160,10 +163,16 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
             rTuple.pHitWallSoundEffect->setPitch(fPitchShift);
             rTuple.pHitWallSoundEffect->play();
         }
+
+        assert(iSimFrame - iLastHitWall >= 1);
+        std::cout<<"HIT WALL ON "<<iSimFrame<<" LastHit On "<<iLastHitWall<<" Frames Between: "<<iSimFrame - iLastHitWall<<std::endl;
+        
+        rTuple.pCogGameState->SetSimFrameWallWasHit(iSimFrame);
         return;
-    }
-    default:
-    assert("Undefined Collision");
+
+        }
+        default:
+        assert("it's Fucked");
 }
 }
 

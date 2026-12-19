@@ -22,7 +22,7 @@ GameScreen::GameScreen(const DataStruct &rTuple)
 void GameScreen::CreateGameScreen(const DataStruct& rTuple)
 {
     //Set values that dont need to be updated each cycle.
-    SetScreenCenter(CalculateScreenCenter(rTuple.pRenderWindow));
+    SetScreenCenter(CalculateScreenCenter(rTuple.pView));
     rTuple.pPlayer1SoundBuffer->loadFromFile("sfx/player1Hit.wav");
     rTuple.pPlayer2SoundBuffer->loadFromFile("sfx/player2Hit.wav");
     rTuple.pHitWallSoundBuffer->loadFromFile("sfx/wallHit.wav");
@@ -50,11 +50,11 @@ void GameScreen::CreateGameScreen(const DataStruct& rTuple)
 
 //-----------------------------------------------------------------
 
-sf::Vector2f GameScreen::CalculateScreenCenter(const std::shared_ptr<sf::RenderWindow> pRenderWindow)
+sf::Vector2f GameScreen::CalculateScreenCenter(const std::shared_ptr<sf::View> pView)
 {
     sf::Vector2f vScreenCenter;
-    vScreenCenter.x = pRenderWindow->getSize().x/2;
-    vScreenCenter.y = pRenderWindow->getSize().y/2;
+    vScreenCenter.x = pView->getSize().x/2;
+    vScreenCenter.y = pView->getSize().y/2;
 
     return vScreenCenter;
 }
@@ -134,13 +134,15 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             pBatArray[i]->SetCurrentMoveDirection(BatMoveDirection);
         }
 
-        rTuple.pBall->UpdateBallPosition(fDeltaT/10, !bIsRunning ); //TODO: make this feel good in the actual values with dividing by 10
-        
-        const eCollisionType eCollidingWith = pCollisionSystem->CheckCollisions(rTuple);
-        if ( eCollidingWith != eCollisionType::NoCollision )
+        if (bIsRunning)
         {
-            pCollisionSystem->HandleCollisions(rTuple, eCollidingWith, iSimFrame);
-        }
+            rTuple.pBall->UpdateBallPosition(fDeltaT/10.0f, !bIsRunning ); //TODO: make this feel good in the actual values with dividing by 10
+        
+            const eCollisionType eCollidingWith = pCollisionSystem->CheckCollisions(rTuple);
+            if ( eCollidingWith != eCollisionType::NoCollision )
+            {
+                pCollisionSystem->HandleCollisions(rTuple, eCollidingWith, iSimFrame);
+            }
         
 
         ShakeScreen(rTuple,0.25f, eCollidingWith);
@@ -169,6 +171,10 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
         {
             SetLastCollisionType(eCollisionType::NoCollision);
         }
+        }
+        
+
+        
 
         std::shared_ptr<Bat> pBat =  pBatSystem->WhichBatShouldBallAttatchTo(rTuple);
         if(pBat != nullptr)
@@ -327,6 +333,7 @@ void GameScreen::ShakeScreen(const DataStruct &rTuple, const float fMagnitude, c
 
     if (rTuple.pCurrentWorldState->GetCurrentGameState() != eGameState::Running)
     {
+        rTuple.pCogGameState->SetIsScreenShaking(false);
         return;
     }
 
@@ -334,20 +341,20 @@ void GameScreen::ShakeScreen(const DataStruct &rTuple, const float fMagnitude, c
 
     if (eJustHit == eCollisionType::CollisionWithWall)
     {
-        rTuple.pCogGameState->SetSimFrameWallWasHit(iSimFrame);
+        rTuple.pCogGameState->SetIsScreenShaking(true);
         m_iLastShakeFrame = iSimFrame;
     }
     else if ( eJustHit == eCollisionType::CollisionWithPlayer1 || eJustHit == eCollisionType::CollisionWithPlayer2 )
     {
         m_iLastShakeFrame = iSimFrame;
+        rTuple.pCogGameState->SetIsScreenShaking(true);
     }
 
     if( m_iLastShakeFrame + (iTotalSlamFrames) > iSimFrame && m_iLastShakeFrame > 0)
     {
         rTuple.pView->move(sf::Vector2f(vSlamForce.x*-1.0,vSlamForce.y*1.0));
-        rTuple.pCogGameState->SetIsScreenShaking(true);
     }
-    else if (m_iLastShakeFrame + iTotalSlamFrames <= iSimFrame)
+    else if (m_iLastShakeFrame + iTotalSlamFrames < iSimFrame)
     {
         rTuple.pView->setCenter(sf::Vector2f(rTuple.fScreenWidth/2,rTuple.fScreenHeight/2));
         rTuple.pCogGameState->SetIsScreenShaking(false);
@@ -453,8 +460,12 @@ void GameScreen::UpdateWallBounceVFX(const DataStruct& rTuple, uint8 iTotalFrame
         {
             //underflowing the uint here so i can count down, its a hack but it works
             const uint8 iPercentageLeft = ((iFrameLastHitWall + iTotalFramesVisible - iSimFrame ) * 100) / iTotalFramesVisible;
-            const float fAlphaFalloff = 0.6f * i  / GameScreen::m_iBounceVFXArrayLength;
-            std::cout<<static_cast<float>(iPercentageLeft)<<" "<<fAlphaFalloff<<std::endl;
+            
+            //Create a linear alpha falloff for each cascading box
+            constexpr float AlphaFalloffPerBox = 0.99 ;
+            constexpr float fMinAlphaValue = 0.2f ;
+            const float fAlphaFalloff = (AlphaFalloffPerBox * i / GameScreen::m_iBounceVFXArrayLength ) + (1.0f + fMinAlphaValue - AlphaFalloffPerBox ) ; // TODO: write a clamp function
+            //std::cout<<static_cast<float>(iPercentageLeft)<<" "<<fAlphaFalloff<<std::endl;
             const uint8 fEffectOpacity = (fMaxEffectOpacity * fAlphaFalloff * iPercentageLeft / 100)  ;
             const sf::Color fillColor = sf::Color(pLastColor.r,pLastColor.g,pLastColor.b,fEffectOpacity);
             pFXShape[i].setFillColor(fillColor);   

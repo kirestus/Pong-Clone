@@ -8,7 +8,7 @@ class Ball
 {
 public:
 
-    Ball(std::shared_ptr<sf::RenderWindow> pRenderWindow);
+    Ball(std::shared_ptr<sf::View> pRenderWindow);
 
     sf::RectangleShape& ReferenceShape(){return m_sShape ;}
 
@@ -42,10 +42,7 @@ public:
 
     void SetCurrentBallState(eBallState state){ m_eCurrentBallState = state ;}
     void SetDesiredBallState(eBallState _desiredState){ m_eDesiredBallState = _desiredState ;}
-
-    void SetIsGoingLeft(bool bIsLeft){ m_bIsGoingLeft = bIsLeft; }
-    bool GetIsGoingLeft()const { return m_bIsGoingLeft ;}
-
+    
     void StateMachine();
     void UpdateBallPosition(const float, const bool);
 
@@ -73,7 +70,7 @@ private:
     //+1 is so i can use the single length value for both creating the array and accesing the elements
 
     static constexpr float m_fTopSpeed = 15500.00f; //TODO: make this a vector so i can scale the y speed
-    const sf::Vector2f m_v2InitialSpeed = sf::Vector2f(5000.0f,00.0f);
+    const sf::Vector2f m_v2InitialSpeed = sf::Vector2f(5000.0f,6000.0f);
     const sf::Vector2f m_SpeedAfterServing = sf::Vector2f(8000.0f,00.0f);
     sf::Vector2f m_v2CurrentBallSpeed = m_v2InitialSpeed;
     static constexpr float m_fSpeedUpIncriment = 600.0f;

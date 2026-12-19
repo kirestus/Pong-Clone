@@ -2,10 +2,10 @@
 #include <assert.h>
 
 static constexpr float g_BALLSIZE = 20.0f;
-Ball::Ball(std::shared_ptr<sf::RenderWindow> pRenderWindow)
+Ball::Ball(std::shared_ptr<sf::View> pView)
 {
     
-    m_vBallVector = sf::Vector3f( pRenderWindow->getSize().x/2, pRenderWindow->getSize().y/2, 0 );
+    m_vBallVector = sf::Vector3f( pView->getSize().x/2, pView->getSize().y/2, 0 );
     m_sShape.setSize(sf::Vector2f(g_BALLSIZE,g_BALLSIZE));
     m_sShape.setFillColor(sf::Color::White);
     m_sShape.setOrigin(sf::Vector2f(m_sShape.getSize().x/2,m_sShape.getSize().y/2));
@@ -140,20 +140,18 @@ void Ball::OnBatCollision(const float fScreenWidth)
 
 void Ball::OnWallCollision(const bool isColliding, const float fScreenHeight)
 {
-    if (isColliding)
-    {
-        if( m_vBallVector.y < fScreenHeight/2.0f)
-        {
-            SetDesiredBallState(eBallState::HitTopWall);
-        }
-        else
-        {
-            SetDesiredBallState(eBallState::HitBottomWall);
-        }
-        StateMachine();
-        SetLastCollisiontype( eCollisionType::CollisionWithWall);
 
+    if( m_vBallVector.y < fScreenHeight/2.0f)
+    {
+        SetDesiredBallState(eBallState::HitTopWall);
     }
+    else
+    {
+        SetDesiredBallState(eBallState::HitBottomWall);
+    }
+    
+    SetLastCollisiontype( eCollisionType::CollisionWithWall);
+    StateMachine();
 }
 
 //----------------------------------------------------------
