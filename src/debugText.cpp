@@ -34,8 +34,11 @@ sf::String DebugText::DebugTextBallState( eBallState eDebugBallState )
         case eBallState::RIGHT:
             return sf::String("RIGHT:");
 
-        case eBallState::HitBall:
-            return sf::String("HitBall:");
+        case eBallState::HitBallLeft:
+            return sf::String("HitBallLeft:");
+        
+        case eBallState::HitBallRight:
+        return sf::String("HitBallRight:");
         
         case eBallState::HitTopWall:
         case eBallState::HitBottomWall:

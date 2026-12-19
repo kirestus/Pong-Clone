@@ -77,7 +77,14 @@ eCollisionType CollisionSystem::CheckCollisions(const DataStruct &rTuple)
     }
     else if ( bIsCollidingWithWalls )
     { 
-        return eCollisionType::CollisionWithWall ;
+        if (rTuple.pBall->GetShape().getPosition().y > rTuple.pRenderWindow->getSize().y / 2)
+        {
+            return eCollisionType::CollisionWithBottomWall;
+        }
+        else
+        {
+            return eCollisionType::CollisionWithTopWall;
+        }
     }
 
     return eCollisionType::NoCollision ;
@@ -87,6 +94,10 @@ eCollisionType CollisionSystem::CheckCollisions(const DataStruct &rTuple)
 
 void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisionType eCollidingwith,const int64 iSimFrame )
 {
+    if (eCollidingwith == rTuple.pBall->GetLastCollisionType())
+    {
+        return;
+    }
 
     switch (eCollidingwith)
     {
@@ -110,19 +121,12 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         std::unique_ptr<GameStateSystem>pGameStateSystem = std::make_unique<GameStateSystem>();
         pGameStateSystem->ResetGame(rTuple);
 
-        return;
+        break;
     }
     case eCollisionType::CollisionWithPlayer1:
     case eCollisionType::CollisionWithPlayer2:
     {
-        if(rTuple.pBall->GetLastCollisionType() == eCollidingwith)
-        {
-            //ignore multiple collisions with a single paddle
-            return;
-        }
-        //TODO: look this over at some point, i thi
-
-        const bool bIsCollidingWithP1 = eCollidingwith == eCollisionType::CollisionWithPlayer1 ? true : false; 
+        const bool bIsCollidingWithP1 = eCollidingwith == eCollisionType::CollisionWithPlayer1;
         const std::shared_ptr<Bat> pBat = bIsCollidingWithP1 ? rTuple.pBat1 : rTuple.pBat2 ;
         const eBallState eBallGoingDir = bIsCollidingWithP1 ? eBallState::RIGHT : eBallState::LEFT;
         const sf::Vector3f ballPosition(rTuple.pBall->GetTranslationPosition().x,rTuple.pBall->GetTranslationPosition().y,100.0f);
@@ -130,11 +134,18 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         rTuple.pBall->OnBatCollision(rTuple.fScreenHeight);
 
         const float fCollisionDelta = abs(rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
-        const bool bIsHittingSweetSpot = fCollisionDelta < g_fSWEET_SPOT_SIZE; //TODO: make this a global variable somewhere
+        const bool bIsHittingSweetSpot = fCollisionDelta < g_fSWEET_SPOT_SIZE; 
         rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
 
-        rTuple.pBall->SetDesiredBallState(eBallGoingDir);
-        rTuple.pBall->StateMachine();
+        if(eCollidingwith == eCollisionType::CollisionWithPlayer1)
+        {
+            rTuple.pBall->SetDesiredBallState(eBallState::HitBallLeft);
+        }
+        else if(eCollidingwith == eCollisionType::CollisionWithPlayer2)
+        {
+            rTuple.pBall->SetDesiredBallState(eBallState::HitBallRight);
+        }
+
         pBat->SetLastHitFrame(iSimFrame);
         
         sf::Sound* pPlayThisSound = eBallGoingDir != eBallState::LEFT ? rTuple.pPlayer1SoundEffect :rTuple.pPlayer2SoundEffect;
@@ -143,9 +154,10 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         {
             pPlayThisSound->play();
         }
-        return;
+        break;
     }
-    case eCollisionType::CollisionWithWall:
+    case eCollisionType::CollisionWithBottomWall:
+    case eCollisionType::CollisionWithTopWall:
     {
 
         const int iLastHitWall = rTuple.pCogGameState->GetSimFrameWallWasHit();
@@ -168,7 +180,7 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         std::cout<<"HIT WALL ON "<<iSimFrame<<" LastHit On "<<iLastHitWall<<" Frames Between: "<<iSimFrame - iLastHitWall<<std::endl;
         
         rTuple.pCogGameState->SetSimFrameWallWasHit(iSimFrame);
-        return;
+        break;
 
         }
         default:

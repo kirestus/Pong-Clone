@@ -4,7 +4,8 @@ enum class eCollisionType : uint8
 {
     CollisionWithPlayer1,
     CollisionWithPlayer2,
-    CollisionWithWall,
+    CollisionWithTopWall,
+    CollisionWithBottomWall,
     CollisionWithGoalZone,
     NoCollision
 };

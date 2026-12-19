@@ -143,8 +143,6 @@ public:
         rTuple.pBall->SetDesiredBallState(eBallState::LEFT);
       }
 
-      rTuple.pBall->StateMachine();
-
       //not crazy about playing the sound effect based on the input::
       if (rTuple.pCogGameState->GetShouldPlaySFX())
       {

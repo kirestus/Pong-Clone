@@ -139,38 +139,36 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             rTuple.pBall->UpdateBallPosition(fDeltaT/10.0f, !bIsRunning ); //TODO: make this feel good in the actual values with dividing by 10
         
             const eCollisionType eCollidingWith = pCollisionSystem->CheckCollisions(rTuple);
-            if ( eCollidingWith != eCollisionType::NoCollision )
+
+            ShakeScreen(rTuple,0.25f, eCollidingWith);
+
+            if (eCollidingWith != GetLastCollisionType() && bIsRunning )
             {
                 pCollisionSystem->HandleCollisions(rTuple, eCollidingWith, iSimFrame);
-            }
-        
 
-        ShakeScreen(rTuple,0.25f, eCollidingWith);
+                SetLastCollisionType(eCollidingWith);
 
-        if (eCollidingWith != GetLastCollisionType() && bIsRunning)
-        {
-            SetLastCollisionType(eCollidingWith);
-
-            if (eCollidingWith == eCollisionType::CollisionWithGoalZone && !bIsGameOver )
-            {
-                if ( rTuple.pCogGameState->GetisWinConditionMet() )
+                if (eCollidingWith == eCollisionType::CollisionWithGoalZone && !bIsGameOver )
                 {
-                    rTuple.pDesiredWorldState->SetDesiredGamestate(eGameState::GameOver);
-                    if (rTuple.pCogGameState->GetShouldPlaySFX())
+                    if ( rTuple.pCogGameState->GetisWinConditionMet() )
                     {
-                        rTuple.pYouWinSoundEffect->play();  
+                        rTuple.pDesiredWorldState->SetDesiredGamestate(eGameState::GameOver);
+                        if (rTuple.pCogGameState->GetShouldPlaySFX())
+                        {
+                            rTuple.pYouWinSoundEffect->play();  
+                        }
+                    }
+                    else if (rTuple.pCogGameState->GetShouldPlaySFX() )
+                    {
+                        rTuple.pScoreGoalSoundEffect->play();
                     }
                 }
-                else if (rTuple.pCogGameState->GetShouldPlaySFX() )
-                {
-                    rTuple.pScoreGoalSoundEffect->play();
-                }
             }
-        }
-        else
-        {
-            SetLastCollisionType(eCollisionType::NoCollision);
-        }
+            else
+            {
+                SetLastCollisionType(eCollisionType::NoCollision);
+            }
+            rTuple.pBall->StateMachine();
         }
         
 
@@ -339,7 +337,7 @@ void GameScreen::ShakeScreen(const DataStruct &rTuple, const float fMagnitude, c
 
     const sf::Vector2f vSlamForce = sf::Vector2f(fMagnitude*rTuple.pBall->GetXSpeed()/vScaledForces.x,fMagnitude*rTuple.pBall->GetYSpeed()/vScaledForces.y);
 
-    if (eJustHit == eCollisionType::CollisionWithWall)
+    if (eJustHit == eCollisionType::CollisionWithBottomWall ||eJustHit == eCollisionType::CollisionWithTopWall)
     {
         rTuple.pCogGameState->SetIsScreenShaking(true);
         m_iLastShakeFrame = iSimFrame;

@@ -20,6 +20,17 @@ void Ball::StateMachine()
     const eBallState eDesiredBallState = GetDesiredBallState();
     eBallState eNewBallState = eCurrentBallState;
 
+    if (eDesiredBallState == eBallState::None )
+    {
+        if (m_v2CurrentBallSpeed.x < 0)
+        {
+            eNewBallState = eBallState::RIGHT;
+        }
+        else
+        {
+            eNewBallState = eBallState::LEFT;
+        }
+    }
     if (eCurrentBallState == eBallState::ResetGamePosition )
     {
         m_sShape.setPosition(m_vBallVector.x ,m_vBallVector.y);
@@ -65,19 +76,28 @@ void Ball::StateMachine()
     else if(eCurrentBallState == eBallState::LEFT || eCurrentBallState == eBallState::RIGHT )
     {
         //check if our collision valid
-        const bool bIsCollisionValid = eCurrentBallState == eBallState::LEFT && GetLastCollisionType() == eCollisionType::CollisionWithPlayer2 ||
-        eCurrentBallState == eBallState::RIGHT && GetLastCollisionType() == eCollisionType::CollisionWithPlayer1 ;
+        //const bool bIsCollisionValid = eCurrentBallState == eBallState::LEFT && GetLastCollisionType() == eCollisionType::CollisionWithPlayer2 ||
+        //eCurrentBallState != eBallState::LEFT && GetLastCollisionType() == eCollisionType::CollisionWithPlayer1 ;
 
-        if ( eDesiredBallState == eBallState::HitBall && bIsCollisionValid )
+        if ( eDesiredBallState == eBallState::HitBallLeft || eDesiredBallState == eBallState::HitBallRight )
         {
             //inverse the desired move state
-            eNewBallState = eCurrentBallState == eBallState::LEFT ? eBallState::RIGHT : eBallState::LEFT;
-            m_v2CurrentBallSpeed.x *= -1.0f;
+            if (eDesiredBallState == eBallState::HitBallLeft)
+            {
+                eNewBallState = eBallState::RIGHT;
+            }
+            else if (eDesiredBallState == eBallState::HitBallRight)
+            {
+                eNewBallState = eBallState::LEFT;
+            }
+            SetDesiredBallState(eBallState::None);
+
             if (abs(m_v2CurrentBallSpeed.x) < m_fTopSpeed )
             {
-                float fSpeedUpBoost = IsLastHitOnSweetSpot() ? m_fSpeedUpIncriment * 1.1f : m_fSpeedUpIncriment * 0.85f ;
-                m_v2CurrentBallSpeed.x = m_v2CurrentBallSpeed.x > 0.0f ? m_v2CurrentBallSpeed.x += fSpeedUpBoost : m_v2CurrentBallSpeed.x -= fSpeedUpBoost;
+                //float fSpeedUpBoost = IsLastHitOnSweetSpot() ? m_fSpeedUpIncriment * 1.01f : m_fSpeedUpIncriment * 0.85f ;
+                //m_v2CurrentBallSpeed.x = m_v2CurrentBallSpeed.x > 0.0f ? m_v2CurrentBallSpeed.x *= fSpeedUpBoost : m_v2CurrentBallSpeed.x *= fSpeedUpBoost;
             }
+            m_v2CurrentBallSpeed.x *= -1.0f;
         }
         else if( eDesiredBallState == eBallState::GoalOnPlayer1)
         {
@@ -97,7 +117,8 @@ void Ball::StateMachine()
             {
                 SetYSpeed(GetYSpeed()*-1.0f);
             }
-            eNewBallState = m_eCurrentBallState;
+            SetDesiredBallState(eBallState::None);
+            eNewBallState = eDesiredBallState;
         }
     }
 
@@ -123,16 +144,13 @@ void Ball::UpdateBallPosition(const float fDeltaT,  const bool isPaused)
 void Ball::OnBatCollision(const float fScreenWidth)
 {
 
-    SetDesiredBallState(eBallState::HitBall);
-    StateMachine();
-
     if(GetCurrentBallState() == eBallState::LEFT)
     {
-        SetLastCollisiontype( eCollisionType::CollisionWithPlayer2);
+        SetLastCollisiontype( eCollisionType::CollisionWithPlayer1);
     }
     else
     {
-         SetLastCollisiontype( eCollisionType::CollisionWithPlayer1);
+         SetLastCollisiontype( eCollisionType::CollisionWithPlayer2);
     }
 }
 
@@ -144,14 +162,13 @@ void Ball::OnWallCollision(const bool isColliding, const float fScreenHeight)
     if( m_vBallVector.y < fScreenHeight/2.0f)
     {
         SetDesiredBallState(eBallState::HitTopWall);
+        SetLastCollisiontype( eCollisionType::CollisionWithTopWall);
     }
     else
     {
         SetDesiredBallState(eBallState::HitBottomWall);
+        SetLastCollisiontype( eCollisionType::CollisionWithBottomWall);
     }
-    
-    SetLastCollisiontype( eCollisionType::CollisionWithWall);
-    StateMachine();
 }
 
 //----------------------------------------------------------
@@ -166,7 +183,6 @@ void Ball::OnScoreGoal(const bool isLeft)
         {
             SetDesiredBallState(eBallState::GoalOnPlayer2);
         }
-        StateMachine();
         SetLastCollisiontype( eCollisionType::CollisionWithGoalZone);
         
 }
