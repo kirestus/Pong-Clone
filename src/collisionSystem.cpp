@@ -1,5 +1,5 @@
 #include <headers/collisionSystem.h>
-#include<headers/gameStateSystem.h>
+#include <headers/gameStateSystem.h>
 #include <cassert>
 #include <iostream>
 
@@ -29,25 +29,13 @@ bool CollisionSystem::isBallHittingWall(const sf::FloatRect box1, const std::sha
 
 //----------------------------------------------------------
 
-bool CollisionSystem::isBallHittingGoal(const sf::FloatRect box1,const DataStruct &rTuple/*,const bool isPaused*/ )
+bool CollisionSystem::isBallHittingGoal(const sf::FloatRect box1,const DataStruct &rTuple )
 {
     const float fLeftGoalPosition = 0.0f;
     const float fRightGoalPosition = rTuple.fScreenWidth;
     const float fBoxXpos = box1.left;
 
-    if (fBoxXpos < fLeftGoalPosition )
-    {
-        //m_aScore[1] ++;
-
-        return true;
-    }
-    else if (fBoxXpos + 15 > fRightGoalPosition)
-    {   
-        //m_aScore[0] ++;
-        
-        return true;
-    }
-    return false;
+    return (fBoxXpos < fLeftGoalPosition || fBoxXpos + 15 > fRightGoalPosition);
 }
 
 //----------------------------------------------------------
@@ -56,7 +44,6 @@ eCollisionType CollisionSystem::CheckCollisions(const DataStruct &rTuple)
 {  
     const sf::FloatRect pBallHitbox = rTuple.pBall->GetShape().getGlobalBounds();
     
-    //TODO: see if i cant write this to be faster, seems slow to do all the bool checks and then check the if statements but it's easy to read
     const bool bIsCollidingWithP1 = isBallCollidingWithTarget(pBallHitbox, rTuple.pBat1->GetShape().getGlobalBounds());
     const bool bIsCollidingWithP2 = isBallCollidingWithTarget(pBallHitbox, rTuple.pBat2->GetShape().getGlobalBounds());
     const bool bIsCollidingWithWalls = isBallHittingWall(pBallHitbox, rTuple.pView );
@@ -131,20 +118,11 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         const eBallState eBallGoingDir = bIsCollidingWithP1 ? eBallState::RIGHT : eBallState::LEFT;
         const sf::Vector3f ballPosition(rTuple.pBall->GetTranslationPosition().x,rTuple.pBall->GetTranslationPosition().y,100.0f);
         
-        rTuple.pBall->OnBatCollision(rTuple.fScreenHeight);
+        rTuple.pBall->OnBatCollision();
 
         const float fCollisionDelta = abs(rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
         const bool bIsHittingSweetSpot = fCollisionDelta < g_fSWEET_SPOT_SIZE; 
         rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
-
-        if(eCollidingwith == eCollisionType::CollisionWithPlayer1)
-        {
-            rTuple.pBall->SetDesiredBallState(eBallState::HitBallLeft);
-        }
-        else if(eCollidingwith == eCollisionType::CollisionWithPlayer2)
-        {
-            rTuple.pBall->SetDesiredBallState(eBallState::HitBallRight);
-        }
 
         pBat->SetLastHitFrame(iSimFrame);
         
@@ -175,9 +153,6 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
             rTuple.pHitWallSoundEffect->setPitch(fPitchShift);
             rTuple.pHitWallSoundEffect->play();
         }
-
-        assert(iSimFrame - iLastHitWall >= 1);
-        std::cout<<"HIT WALL ON "<<iSimFrame<<" LastHit On "<<iLastHitWall<<" Frames Between: "<<iSimFrame - iLastHitWall<<std::endl;
         
         rTuple.pCogGameState->SetSimFrameWallWasHit(iSimFrame);
         break;

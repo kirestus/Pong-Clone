@@ -46,7 +46,7 @@ public:
     void StateMachine();
     void UpdateBallPosition(const float, const bool);
 
-    void OnBatCollision( const float );
+    void OnBatCollision();
     void OnWallCollision( const bool, const float );
     void OnScoreGoal( const bool );
 
