@@ -124,6 +124,8 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         const bool bIsHittingSweetSpot = fCollisionDelta < g_fSWEET_SPOT_SIZE; 
         rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
 
+        rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() + (pBat->GetVelocity()* 0.8 ));
+
         pBat->SetLastHitFrame(iSimFrame);
         
         sf::Sound* pPlayThisSound = eBallGoingDir != eBallState::LEFT ? rTuple.pPlayer1SoundEffect :rTuple.pPlayer2SoundEffect;
@@ -138,13 +140,11 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
     case eCollisionType::CollisionWithTopWall:
     {
 
-        const int iLastHitWall = rTuple.pCogGameState->GetSimFrameWallWasHit();
         const int iSimFrame = rTuple.pCogGameState->GetCurrentSimFrame();
 
         rTuple.pBall->OnWallCollision(true, rTuple.fScreenHeight);
         bool bHitTop =  rTuple.pBall->GetDesiredBallState() == eBallState::HitTopWall;
         rTuple.pCogGameState->SetBallLastHitTop(bHitTop);
-
 
         if (rTuple.pCogGameState->GetShouldPlaySFX())
         {
@@ -153,7 +153,7 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
             rTuple.pHitWallSoundEffect->setPitch(fPitchShift);
             rTuple.pHitWallSoundEffect->play();
         }
-        
+
         rTuple.pCogGameState->SetSimFrameWallWasHit(iSimFrame);
         break;
 

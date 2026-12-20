@@ -29,8 +29,6 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
             eNewMoveDirection = pBat->IsHittingTop() ? eBatMoveDirection::NONE : eNewMoveDirection = eDesiredMoveDirection;
             break;
         }
-        default:
-            break;   
     }
     return eNewMoveDirection;
 }
