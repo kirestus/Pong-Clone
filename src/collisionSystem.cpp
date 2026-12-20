@@ -81,7 +81,7 @@ eCollisionType CollisionSystem::CheckCollisions(const DataStruct &rTuple)
 
 void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisionType eCollidingwith,const int64 iSimFrame )
 {
-    if (eCollidingwith == rTuple.pBall->GetLastCollisionType())
+    if (eCollidingwith == rTuple.pBall->GetLastCollisionType() && eCollidingwith != eCollisionType::CollisionWithGoalZone)
     {
         return;
     }
