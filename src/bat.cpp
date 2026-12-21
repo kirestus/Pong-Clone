@@ -7,8 +7,12 @@ Bat::Bat(const sf::Vector2f vPosition , const ePlayerNumber ePlayer)
     m_hRectShape.setFillColor(sf::Color::White);
     m_hRectShape.setOrigin( sf::Vector2f(m_hRectShape.getSize().x/2, m_hRectShape.getSize().y/2));
     m_ePlayerNumber = ePlayer;
+    m_hRectShape.setPosition(vPosition);
 
-        m_hRectShape.setPosition(vPosition);
+    if (ePlayer == ePlayerNumber::PLAYER2)
+    {
+        m_bIsAIControlled = true;
+    }
 }
 
 //-----------------------------------------------------------------

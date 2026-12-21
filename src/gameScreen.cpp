@@ -88,7 +88,6 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
     rTuple.pGameMusic->setLoop(true);
     rTuple.pBall->SetYSpeed(fStank);
 
-
     rTuple.pRenderWindow->setMouseCursorVisible(false);
     rTuple.pRenderWindow->setView(*rTuple.pView);
 

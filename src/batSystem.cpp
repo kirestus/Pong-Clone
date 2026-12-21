@@ -1,5 +1,6 @@
 #include <headers/batSystem.h>
-#include<iostream>
+#include <iostream>
+#include <headers/command.h>
 
 //-----------------------------------------------------------------
 
@@ -9,22 +10,46 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
     const eBatMoveDirection eDesiredMoveDirection = pBat->GetDesiredMoveDirection();
     eBatMoveDirection eNewMoveDirection;
 
-    switch(eCurrentMoveDirection)
+    if(pBat->GetIsAIControlled())
     {
-        case eBatMoveDirection::NONE :
-            eNewMoveDirection = eDesiredMoveDirection;
-            break;
-        case eBatMoveDirection::DOWN :
+        if ( rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer2 )//currently this only works for p2
         {
-            eNewMoveDirection = pBat->IsHittingBottom(*rTuple.pView ) ? eBatMoveDirection::UP : eNewMoveDirection = eDesiredMoveDirection;
-            break;
+            rTuple.pBall->SetDesiredBallState(eBallState::LEFT);
+            //ShootButtonCommand(ePlayerNumber::PLAYER2,eBatMoveDirection::UP);
+            return eBatMoveDirection::UP;
         }
-        case eBatMoveDirection::UP :
+        
+
+        if(rTuple.pBall->GetShape().getPosition().y - 50 > pBat->GetPosition().y)
         {
-            eNewMoveDirection = pBat->IsHittingTop() ? eBatMoveDirection::NONE : eNewMoveDirection = eDesiredMoveDirection;
-            break;
+            return eBatMoveDirection::DOWN;
         }
+        else if(rTuple.pBall->GetShape().getPosition().y + 50 < pBat->GetPosition().y)
+        {
+            return eBatMoveDirection::UP;
+        }
+        //Check Ball Position and move accordingly instead of listening to user inputs
     }
+    else
+    {
+        switch(eCurrentMoveDirection)
+            {
+                case eBatMoveDirection::NONE :
+                    eNewMoveDirection = eDesiredMoveDirection;
+                    break;
+                case eBatMoveDirection::DOWN :
+                {
+                    eNewMoveDirection = pBat->IsHittingBottom(*rTuple.pView ) ? eBatMoveDirection::UP : eNewMoveDirection = eDesiredMoveDirection;
+                    break;
+                }
+                case eBatMoveDirection::UP :
+                {
+                    eNewMoveDirection = pBat->IsHittingTop() ? eBatMoveDirection::NONE : eNewMoveDirection = eDesiredMoveDirection;
+                    break;
+                }
+            }
+    }
+
     return eNewMoveDirection;
 }
 

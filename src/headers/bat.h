@@ -74,6 +74,9 @@ public:
     void SetAnalogSpeedModifier(int iSpeedMod){m_iAnalogSpeedModifier = iSpeedMod ;}
     int GetAnalogSpeedModifier() const {return m_iAnalogSpeedModifier;}
 
+    bool GetIsAIControlled() const { return m_bIsAIControlled ;}
+    void SetIsAIControlled( bool bIsControlled ) { m_bIsAIControlled = bIsControlled ;}
+
 
 private:
 
@@ -89,6 +92,7 @@ private:
     eBatMoveDirection m_eCurrentMoveDirection = eBatMoveDirection::NONE;
 
     bool m_bIsDrivenByAnalog = true;
+    bool m_bIsAIControlled = false;
 
     float m_fYaccel = m_bIsDrivenByAnalog ? 10050.0f : 3800.0f;
     const float m_fYtopSpeed = 50.00f;
@@ -97,4 +101,5 @@ private:
     float m_fVelocity = 0.0f;
     float m_fSpeed = 0.0f;
     int m_iAnalogSpeedModifier = 100;
+
 };

@@ -32,7 +32,6 @@ struct DataStruct{
     std::shared_ptr<Ball> pBall = std::make_shared<Ball>(pView);
 
     //---Text----
-    //std::unique_ptr<GameState> pWorldState = std::make_unique<GameState>();
     std::unique_ptr<cogGameState> pCogGameState = std::make_unique<cogGameState>();
     std::unique_ptr<DesiredGameState> pDesiredWorldState = std::make_unique<DesiredGameState>();
     std::unique_ptr<CurrentGameState> pCurrentWorldState = std::make_unique<CurrentGameState>();
@@ -65,11 +64,9 @@ struct DataStruct{
     const float fScreenWidth = pView->getSize().x;
     const float fScreenHeight = pView->getSize().y;
 
-    DataStruct(){
+    DataStruct()
+    {
         pGameMusic->openFromFile("sfx/song.mp3");
-        //const auto fullscreenModes = sf::VideoMode::getFullscreenModes();
-        //pRenderWindow = std::make_shared<sf::RenderWindow>(fullscreenModes[0], "Turbo Pong", sf::Style::Fullscreen);
-
     }
 
     ~DataStruct() 
