@@ -83,9 +83,10 @@ static uint16 CalculateFrameRate(const DataStruct& rTuple)
 
 int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock)
 {
+    float fStank = 1200.0f;
     rTuple.pGameMusic->pause();
     rTuple.pGameMusic->setLoop(true);
-    rTuple.pBall->SetYSpeed(200.0f);
+    rTuple.pBall->SetYSpeed(fStank);
 
 
     rTuple.pRenderWindow->setMouseCursorVisible(false);
