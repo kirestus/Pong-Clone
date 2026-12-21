@@ -14,7 +14,7 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
     {
         if ( rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer2 )//currently this only works for p2
         {
-            rTuple.pBall->SetDesiredBallState(eBallState::LEFT);
+            rTuple.pBall->SetDesiredBallState(eBallState::LEFT); //TODO: find a better way to do this
         }
         
         if(rTuple.pBall->GetShape().getPosition().x< rTuple.fScreenWidth / 2)
@@ -154,9 +154,10 @@ void BatSystem::HandleBallAttachements(const DataStruct& rTuple)//you spicy boy 
 void BatSystem::AttachBallToBat(const DataStruct& rTuple, std::shared_ptr<Bat> pBat)
 {
     rTuple.pBall->SetYSpeed(pBat->GetVelocity()*-1.9f);
-
+    rTuple.pBall->SetLastHitOnSweetSpot(false);
+    
     const sf::Vector2f vBatPosition = pBat->GetShape().getPosition();
     constexpr float offset = 20.0f;
     const float fOffset = pBat->GetPlayerNumber() == ePlayerNumber::PLAYER1  ? offset : offset *-1 ;
-    rTuple.pBall->SetBallVector(sf::Vector3f( vBatPosition.x + fOffset, vBatPosition.y, 0.0f));
+    rTuple.pBall->SetBallTranslationPosition(sf::Vector3f( vBatPosition.x + fOffset, vBatPosition.y, 0.0f));
 }

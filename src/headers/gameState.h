@@ -45,8 +45,6 @@ class CurrentGameState : public GameState
 class cogGameState : public GameState
 {
     public:
-    //void DetermineGameState();
-
      bool GetLastGoalScoredOnP1()const{ return m_bLastGoalScoredOnP1 ;}
      void SetLastGoalScoredOnP1( bool bIsScoredOnP1 ){ m_bLastGoalScoredOnP1 =  bIsScoredOnP1 ;}
 

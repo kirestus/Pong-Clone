@@ -5,23 +5,37 @@ static constexpr float g_BALLSIZE = 20.0f;
 Ball::Ball(std::shared_ptr<sf::View> pView)
 {
     
-    m_vBallVector = sf::Vector3f( pView->getSize().x/2, pView->getSize().y/2, 0 );
+    m_vBallTranslationPosition = sf::Vector3f( pView->getSize().x/2, pView->getSize().y/2, 0 );
     m_sShape.setSize(sf::Vector2f(g_BALLSIZE,g_BALLSIZE));
     m_sShape.setFillColor(sf::Color::White);
     m_sShape.setOrigin(sf::Vector2f(m_sShape.getSize().x/2,m_sShape.getSize().y/2));
-    m_sShape.setPosition(m_vBallVector.x ,m_vBallVector.y);
+    m_sShape.setPosition(m_vBallTranslationPosition.x ,m_vBallTranslationPosition.y);
 }
 
 //----------------------------------------------------------
 
-void Ball::ReboundFromBat()
+void Ball::ReboundFromBat(const float fCollisionDelta, const float fBatVelocity)
 {
+
+    const bool bIsHittingSweetSpot = abs(fCollisionDelta) < 30.0f; 
+    SetLastHitOnSweetSpot(bIsHittingSweetSpot);
+
+    constexpr float fStankMultiplier = 4.0f ;
+
+    if (bIsHittingSweetSpot)
+    {
+        SetYSpeed( GetYSpeed() - (fCollisionDelta) *10.0f + fBatVelocity* 0.8f * fStankMultiplier );
+    }
+    else{
+        SetYSpeed( GetYSpeed() - (fCollisionDelta) *10.0f + fBatVelocity* 0.4f);
+    }
+
     if (abs(m_v2CurrentBallSpeed.x) < m_fTopSpeed )
     {
         float fSpeedUpBoost = IsLastHitOnSweetSpot() ? m_fSpeedUpIncriment + 1.01f : m_fSpeedUpIncriment + 0.85f ;
         m_v2CurrentBallSpeed.x = m_v2CurrentBallSpeed.x > 0.0f ? m_v2CurrentBallSpeed.x += fSpeedUpBoost : m_v2CurrentBallSpeed.x -= fSpeedUpBoost;
     }
-    m_v2CurrentBallSpeed.x *= -1.0f;
+    SetXSpeed( GetXSpeed()*-1.0 );
 }
 
 //----------------------------------------------------------
@@ -55,7 +69,7 @@ void Ball::DetermineBallState()
 
     if (eCurrentBallState == eBallState::ResetGamePosition )
     {
-        m_sShape.setPosition(m_vBallVector.x ,m_vBallVector.y);
+        m_sShape.setPosition(m_vBallTranslationPosition.x ,m_vBallTranslationPosition.y);
         //game reset state will go to either left or right
         if (eDesiredBallState == eBallState::AtPlayer1)
         {
@@ -146,14 +160,14 @@ void Ball::UpdateBallPosition(const float fDeltaT,  const bool isPaused)
     { 
         return; 
     }
-    m_vBallVector.x -= GetXSpeed()*fDeltaT;
-    m_vBallVector.y -= GetYSpeed()*fDeltaT;
+    m_vBallTranslationPosition.x -= GetXSpeed()*fDeltaT;
+    m_vBallTranslationPosition.y -= GetYSpeed()*fDeltaT;
     m_sShape.setPosition(GetTranslationPosition().x, GetTranslationPosition().y);
 }
 
 //----------------------------------------------------------
 
-void Ball::OnBatCollision()
+void Ball::OnBatCollision(const float fCollisionDelta, const float fBatVelocity)
 {
 
     if(GetCurrentBallState() == eBallState::LEFT)
@@ -167,7 +181,7 @@ void Ball::OnBatCollision()
         SetLastCollisiontype( eCollisionType::CollisionWithPlayer2);
     }
 
-    ReboundFromBat();
+    ReboundFromBat(fCollisionDelta, fBatVelocity);
 }
 
 //----------------------------------------------------------
@@ -175,7 +189,7 @@ void Ball::OnBatCollision()
 void Ball::OnWallCollision(const bool isColliding, const float fScreenHeight)
 {
 
-    if( m_vBallVector.y < fScreenHeight/2.0f)
+    if( m_vBallTranslationPosition.y < fScreenHeight/2.0f)
     {
         SetDesiredBallState(eBallState::HitTopWall);
         SetLastCollisiontype( eCollisionType::CollisionWithTopWall);
@@ -219,7 +233,7 @@ void Ball::UpdateBallTrail(const int64 iSimFrame)
             const bool bIsGoingRight = GetCurrentBallState() == eBallState::RIGHT;
 
             sf::Color TrailColor = sf::Color(150,150,150,200/i*2);
-            if(IsHitOnSweetSpot())
+            if(IsLastHitOnSweetSpot())
             {
                 TrailColor = bIsGoingRight ? sf::Color(255,100,100,230/i*2) : sf::Color(100,100,255,240/i*2);
             }

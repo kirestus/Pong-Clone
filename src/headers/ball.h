@@ -29,10 +29,8 @@ public:
     sf::Vector2f GetInitialSpeed() const { return m_v2CurrentBallSpeed ;}
     sf::Vector2f GetSpeedAfterServe() const { return m_SpeedAfterServing ;}
 
-    sf::Vector2f GetTranslationPosition() const {return sf::Vector2f(m_vBallVector.x, m_vBallVector.y) ;}
-    float GetBallRotation() const {return m_vBallVector.z ;}
-
-    void SetBallVector(sf::Vector3f _vector){m_vBallVector = _vector ;}
+    sf::Vector2f GetTranslationPosition() const {return sf::Vector2f(m_vBallTranslationPosition.x, m_vBallTranslationPosition.y) ;}
+    void SetBallTranslationPosition(sf::Vector3f _vector){m_vBallTranslationPosition = _vector ;}
 
     eBallState GetCurrentBallState() const { return m_eCurrentBallState ;}
     eBallState GetDesiredBallState() const { return m_eDesiredBallState ;}
@@ -46,32 +44,30 @@ public:
     void DetermineBallState();
     void UpdateBallPosition(const float, const bool);
 
-    void OnBatCollision();
+    void OnBatCollision(const float fCollisionDelta, const float fBatVelocity);
     void OnWallCollision( const bool, const float );
     void OnScoreGoal( const bool );
 
-    bool IsLastHitOnSweetSpot() const { return m_bIsLastHitOnSweetSpot ;}
     void SetLastHitOnSweetSpot(bool isSweet){m_bIsLastHitOnSweetSpot = isSweet ;}
+    bool IsLastHitOnSweetSpot() const { return m_bIsLastHitOnSweetSpot ;}
 
     void UpdateBallTrail(int64);
-
-    void SetHitSweetSpot(bool hitIt){m_bHitSweetSpot = hitIt ;}
-    bool IsHitOnSweetSpot() const {return m_bHitSweetSpot ;}
 
 
 private:
 
-    void ReboundFromBat();
+    void ReboundFromBat(const float fCollisionDelta, const float fBatVelocity);
     void ServeBall(bool);
+    
 
     static constexpr uint8 m_iShapeTrailLen = 6;
     eBallState m_eCurrentBallState = eBallState::ResetGamePosition;
     eBallState m_eDesiredBallState = eBallState::None;
+    
     eCollisionType m_eLastCollisionType = eCollisionType::NoCollision;
-    bool m_bIsGoingLeft = false;
     bool m_bHitSweetSpot = false;
 
-    sf::Vector3f m_vBallVector;
+    sf::Vector3f m_vBallTranslationPosition;
 
     sf::RectangleShape m_sShape;
     sf::RectangleShape m_sShapeTrail[m_iShapeTrailLen+1];

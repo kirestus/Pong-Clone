@@ -118,24 +118,13 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         const eBallState eBallGoingDir = bIsCollidingWithP1 ? eBallState::RIGHT : eBallState::LEFT;
         const sf::Vector3f ballPosition(rTuple.pBall->GetTranslationPosition().x,rTuple.pBall->GetTranslationPosition().y,100.0f);
         
-        rTuple.pBall->OnBatCollision();
-
         const float fCollisionDelta = (rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
-        const bool bIsHittingSweetSpot = abs(fCollisionDelta) < g_fSWEET_SPOT_SIZE; 
-        rTuple.pBall->SetHitSweetSpot(bIsHittingSweetSpot);
-        rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
 
-        constexpr float fStankMultiplier = 4.0f ;
 
-        if (bIsHittingSweetSpot)
-        {
-            rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() - (fCollisionDelta) *10.0f + pBat->GetVelocity()* 0.8f * fStankMultiplier );
-        }
-        else{
-            rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() - (fCollisionDelta) *10.0f + pBat->GetVelocity()* 0.4f);
-        }
+        rTuple.pBall->OnBatCollision(fCollisionDelta,pBat->GetVelocity());
         pBat->SetLastHitFrame(iSimFrame);
         
+        //TODO: maybe i could make the sound effects fire an event instead
         sf::Sound* pPlayThisSound = eBallGoingDir != eBallState::LEFT ? rTuple.pPlayer1SoundEffect :rTuple.pPlayer2SoundEffect;
         pPlayThisSound->setPosition(ballPosition);
         if (rTuple.pCogGameState->GetShouldPlaySFX())
@@ -151,8 +140,8 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         const int iSimFrame = rTuple.pCogGameState->GetCurrentSimFrame();
 
         rTuple.pBall->OnWallCollision(true, rTuple.fScreenHeight);
-        bool bHitTop =  rTuple.pBall->GetDesiredBallState() == eBallState::HitTopWall;
-        rTuple.pCogGameState->SetBallLastHitTop(bHitTop);
+        bool bHitTop =  eCollidingwith == eCollisionType::CollisionWithTopWall;
+        rTuple.pCogGameState->SetBallLastHitTop(bHitTop);//maybe i can just query the last hit result from the ball instead?
 
         if (rTuple.pCogGameState->GetShouldPlaySFX())
         {
