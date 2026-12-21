@@ -52,7 +52,7 @@ void Ball::DetermineBallState()
             eNewBallState = eBallState::LEFT;
         }
     }
-    
+
     if (eCurrentBallState == eBallState::ResetGamePosition )
     {
         m_sShape.setPosition(m_vBallVector.x ,m_vBallVector.y);
@@ -120,6 +120,7 @@ void Ball::DetermineBallState()
         }
             else if(eDesiredBallState == eBallState::HitBottomWall || eDesiredBallState == eBallState::HitTopWall )
         {
+            //todo move this out of here
             if (m_v2CurrentBallSpeed.y <= m_fTopSpeed)
             {
                 SetYSpeed(GetYSpeed()*-1.1f);
@@ -217,8 +218,11 @@ void Ball::UpdateBallTrail(const int64 iSimFrame)
             
             const bool bIsGoingRight = GetCurrentBallState() == eBallState::RIGHT;
 
-            const sf::Color TrailColor = bIsGoingRight ? sf::Color(255,100,100,230/i) : sf::Color(100,100,255,240/i*2);
-
+            sf::Color TrailColor = sf::Color(150,150,150,200/i*2);
+            if(IsHitOnSweetSpot())
+            {
+                TrailColor = bIsGoingRight ? sf::Color(255,100,100,230/i*2) : sf::Color(100,100,255,240/i*2);
+            }
             m_sShapeTrail[i].setFillColor(TrailColor);
             m_sShapeTrail[i].setScale(sf::Vector2f(fScaleModifier/GetTrailShapeArrayLength(),fScaleModifier/GetTrailShapeArrayLength()));
 

@@ -4,7 +4,7 @@
 #include <iostream>
 
 //static global variables 
-static constexpr float g_fSWEET_SPOT_SIZE = 20.0f;
+static constexpr float g_fSWEET_SPOT_SIZE = 25.0f;
 
 
 float CollisionSystem::CreateRandomAngle(const int16 maxRange)
@@ -122,9 +122,18 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
 
         const float fCollisionDelta = (rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
         const bool bIsHittingSweetSpot = abs(fCollisionDelta) < g_fSWEET_SPOT_SIZE; 
+        rTuple.pBall->SetHitSweetSpot(bIsHittingSweetSpot);
         rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
-        rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() - (fCollisionDelta) *10.0f - pBat->GetVelocity()* 0.8f );
 
+        constexpr float fStankMultiplier = 4.0f ;
+
+        if (bIsHittingSweetSpot)
+        {
+            rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() - (fCollisionDelta) *10.0f + pBat->GetVelocity()* 0.8f * fStankMultiplier );
+        }
+        else{
+            rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() - (fCollisionDelta) *10.0f + pBat->GetVelocity()* 0.4f);
+        }
         pBat->SetLastHitFrame(iSimFrame);
         
         sf::Sound* pPlayThisSound = eBallGoingDir != eBallState::LEFT ? rTuple.pPlayer1SoundEffect :rTuple.pPlayer2SoundEffect;

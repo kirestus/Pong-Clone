@@ -51,21 +51,25 @@ public:
     void OnScoreGoal( const bool );
 
     bool IsLastHitOnSweetSpot() const { return m_bIsLastHitOnSweetSpot ;}
-    void SetLastHitOnSweetSpot(bool isSweet){m_bIsLastHitOnSweetSpot = isSweet;}
+    void SetLastHitOnSweetSpot(bool isSweet){m_bIsLastHitOnSweetSpot = isSweet ;}
 
     void UpdateBallTrail(int64);
 
+    void SetHitSweetSpot(bool hitIt){m_bHitSweetSpot = hitIt ;}
+    bool IsHitOnSweetSpot() const {return m_bHitSweetSpot ;}
+
 
 private:
+
+    void ReboundFromBat();
+    void ServeBall(bool);
+
     static constexpr uint8 m_iShapeTrailLen = 6;
     eBallState m_eCurrentBallState = eBallState::ResetGamePosition;
     eBallState m_eDesiredBallState = eBallState::None;
     eCollisionType m_eLastCollisionType = eCollisionType::NoCollision;
     bool m_bIsGoingLeft = false;
-
-
-    void ReboundFromBat();
-    void ServeBall(bool);
+    bool m_bHitSweetSpot = false;
 
     sf::Vector3f m_vBallVector;
 
@@ -74,8 +78,8 @@ private:
     //+1 is so i can use the single length value for both creating the array and accesing the elements
 
     static constexpr float m_fTopSpeed = 15500.00f; //TODO: make this a vector so i can scale the y speed
-    const sf::Vector2f m_v2InitialSpeed = sf::Vector2f(5000.0f,6000.0f);
-    const sf::Vector2f m_SpeedAfterServing = sf::Vector2f(8000.0f,00.0f);
+    const sf::Vector2f m_v2InitialSpeed = sf::Vector2f(7000.0f,6000.0f);
+    const sf::Vector2f m_SpeedAfterServing = sf::Vector2f(7000.0f,00.0f);
     sf::Vector2f m_v2CurrentBallSpeed = m_v2InitialSpeed;
     static constexpr float m_fSpeedUpIncriment = 600.0f;
 
