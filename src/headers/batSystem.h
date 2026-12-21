@@ -5,7 +5,6 @@
 class BatSystem
 {
 public:
-    BatSystem();
     std::shared_ptr<Bat> WhichBatShouldBallAttatchTo(const DataStruct& rTuple);
     void HandleBallAttachements(const DataStruct& rTuple);
     void AttachBallToBat(const DataStruct& rTuple, std::shared_ptr<Bat> pBat);

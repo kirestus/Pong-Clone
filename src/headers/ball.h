@@ -39,11 +39,11 @@ public:
 
     eCollisionType GetLastCollisionType() const { return m_eLastCollisionType ;}
     void SetLastCollisiontype(eCollisionType type){m_eLastCollisionType = type;}
-
+    
     void SetCurrentBallState(eBallState state){ m_eCurrentBallState = state ;}
     void SetDesiredBallState(eBallState _desiredState){ m_eDesiredBallState = _desiredState ;}
     
-    void StateMachine();
+    void DetermineBallState();
     void UpdateBallPosition(const float, const bool);
 
     void OnBatCollision();
@@ -62,6 +62,10 @@ private:
     eBallState m_eDesiredBallState = eBallState::None;
     eCollisionType m_eLastCollisionType = eCollisionType::NoCollision;
     bool m_bIsGoingLeft = false;
+
+
+    void ReboundFromBat();
+    void ServeBall(bool);
 
     sf::Vector3f m_vBallVector;
 

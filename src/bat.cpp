@@ -2,12 +2,13 @@
 
 Bat::Bat(const sf::Vector2f vPosition , const ePlayerNumber ePlayer)
 {
-    m_hRectShape.setPosition(vPosition);
     m_vPosition = vPosition;
     m_hRectShape.setSize(sf::Vector2f(20.0f,200.0f));
     m_hRectShape.setFillColor(sf::Color::White);
     m_hRectShape.setOrigin( sf::Vector2f(m_hRectShape.getSize().x/2, m_hRectShape.getSize().y/2));
     m_ePlayerNumber = ePlayer;
+
+        m_hRectShape.setPosition(vPosition);
 }
 
 //-----------------------------------------------------------------

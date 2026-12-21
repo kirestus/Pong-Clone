@@ -21,14 +21,14 @@ struct DataStruct{
         const sf::Vector2f screenCenter{ baseResolution.x/2 , baseResolution.y/2 };
 
     public:
-    static constexpr float g_fBAT_OFFSET = 100.0f;
+    static constexpr float g_fBAT_OFFSET = 30.0f;
 
     std::shared_ptr<sf::RenderWindow> pRenderWindow = std::make_shared<sf::RenderWindow>(sf::VideoMode::getDesktopMode(), "Turbo Pong", sf::Style::Fullscreen);
     
     std::shared_ptr<sf::View> pView = std::make_shared<sf::View>(sf::View(screenCenter, baseResolution));
 
-    std::shared_ptr<Bat> pBat1 = std::make_shared<Bat>(sf::Vector2f(g_fBAT_OFFSET,pView->getSize().y/2), ePlayerNumber::PLAYER1);
-    std::shared_ptr<Bat> pBat2 = std::make_shared<Bat>(sf::Vector2f(pView->getSize().x-g_fBAT_OFFSET, pRenderWindow->getSize().y/2), ePlayerNumber::PLAYER2);
+    std::shared_ptr<Bat> pBat1 = std::make_shared<Bat>(sf::Vector2f(g_fBAT_OFFSET, pView->getSize().y/2), ePlayerNumber::PLAYER1);
+    std::shared_ptr<Bat> pBat2 = std::make_shared<Bat>(sf::Vector2f(pView->getSize(). x- g_fBAT_OFFSET, pRenderWindow->getSize().y/2), ePlayerNumber::PLAYER2);
     std::shared_ptr<Ball> pBall = std::make_shared<Ball>(pView);
 
     //---Text----

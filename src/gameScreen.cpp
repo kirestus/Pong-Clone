@@ -22,6 +22,8 @@ GameScreen::GameScreen(const DataStruct &rTuple)
 void GameScreen::CreateGameScreen(const DataStruct& rTuple)
 {
     //Set values that dont need to be updated each cycle.
+
+    //TODO: make a data class that hold this shit instead
     SetScreenCenter(CalculateScreenCenter(rTuple.pView));
     rTuple.pPlayer1SoundBuffer->loadFromFile("sfx/player1Hit.wav");
     rTuple.pPlayer2SoundBuffer->loadFromFile("sfx/player2Hit.wav");
@@ -43,9 +45,9 @@ void GameScreen::CreateGameScreen(const DataStruct& rTuple)
 
     CreateMiddleLine(rTuple);
     SetScoreText(rTuple.pCogGameState->GetScore()[0],rTuple.pCogGameState->GetScore()[1]);
-
-    //SetBoundryEdgeShapes(rTuple);
     srand(time(0));
+    //calling reset here to make sure the paddles start out in the right position
+    rTuple.pCurrentWorldState->SetCurrentGamestate(eGameState::Reset);
 }
 
 //-----------------------------------------------------------------
@@ -168,7 +170,7 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             {
                 SetLastCollisionType(eCollisionType::NoCollision);
             }
-            rTuple.pBall->StateMachine();
+            rTuple.pBall->DetermineBallState();
         }
         
 
@@ -385,7 +387,6 @@ void GameScreen::DimMiddleLine(const DataStruct& rTuple, const bool bShouldDimLi
     static const uint8 iFullOpacityValue = 100;
     for (int8 i = m_iNumberOfLines; i >= 0; i--)
     {
-        //todo make this gradual so that its not so jarring
         if (bShouldDimLine)
         {
             m_DashedLineRect[i].setFillColor(sf::Color( 255,255,225,iDimValue));
@@ -409,9 +410,6 @@ void GameScreen::DimMiddleLine(const DataStruct& rTuple, const bool bShouldDimLi
 
 void GameScreen::SetBoundryEdgeShapes(const DataStruct& rTuple)
 {
-
-    //TODO: move this and the other vfx out of the GameScreen System
-
     const bool bLastHitTop = rTuple.pCogGameState->GetDidBallLastHitScreenTop();
 
     sf::RectangleShape* pShape = bLastHitTop ? m_sTopEdge : m_sBottomEdge;
@@ -456,14 +454,12 @@ void GameScreen::UpdateWallBounceVFX(const DataStruct& rTuple, uint8 iTotalFrame
         const sf::Color pLastColor = rTuple.pBall->GetTrailShapeArray()[0].getFillColor();
         for(int8 i = GameScreen::m_iBounceVFXArrayLength; i >= 0 ; i--)
         {
-            //underflowing the uint here so i can count down, its a hack but it works
             const uint8 iPercentageLeft = ((iFrameLastHitWall + iTotalFramesVisible - iSimFrame ) * 100) / iTotalFramesVisible;
             
             //Create a linear alpha falloff for each cascading box
             constexpr float AlphaFalloffPerBox = 0.99 ;
             constexpr float fMinAlphaValue = 0.2f ;
             const float fAlphaFalloff = (AlphaFalloffPerBox * i / GameScreen::m_iBounceVFXArrayLength ) + (1.0f + fMinAlphaValue - AlphaFalloffPerBox ) ; // TODO: write a clamp function
-            //std::cout<<static_cast<float>(iPercentageLeft)<<" "<<fAlphaFalloff<<std::endl;
             const uint8 fEffectOpacity = (fMaxEffectOpacity * fAlphaFalloff * iPercentageLeft / 100)  ;
             const sf::Color fillColor = sf::Color(pLastColor.r,pLastColor.g,pLastColor.b,fEffectOpacity);
             pFXShape[i].setFillColor(fillColor);   
@@ -547,7 +543,7 @@ rTuple.pRenderWindow->clear();
 
     if (rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Running)
     {
-        // only render paddles ball and effects when the game is running
+        // only render paddles, ball, and vfx while the game is running
         for (int8 i = rTuple.pBat1->GetBatVFXArrayLength(); i >= 0; i -- )
         {
             rTuple.pRenderWindow->draw( rTuple.pBat1->GetBatVFXShapeArray()[i]);

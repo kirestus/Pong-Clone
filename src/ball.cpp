@@ -14,7 +14,28 @@ Ball::Ball(std::shared_ptr<sf::View> pView)
 
 //----------------------------------------------------------
 
-void Ball::StateMachine()
+void Ball::ReboundFromBat()
+{
+    if (abs(m_v2CurrentBallSpeed.x) < m_fTopSpeed )
+    {
+        float fSpeedUpBoost = IsLastHitOnSweetSpot() ? m_fSpeedUpIncriment + 1.01f : m_fSpeedUpIncriment + 0.85f ;
+        m_v2CurrentBallSpeed.x = m_v2CurrentBallSpeed.x > 0.0f ? m_v2CurrentBallSpeed.x += fSpeedUpBoost : m_v2CurrentBallSpeed.x -= fSpeedUpBoost;
+    }
+    m_v2CurrentBallSpeed.x *= -1.0f;
+}
+
+//----------------------------------------------------------
+
+void Ball::ServeBall(bool bIsPlayer1)
+{
+    m_v2CurrentBallSpeed.x = bIsPlayer1 ? abs(m_v2InitialSpeed.x)*-1.0f : abs(m_v2InitialSpeed.x);
+
+    return;
+}
+
+//----------------------------------------------------------
+
+void Ball::DetermineBallState()
 {
     const eBallState eCurrentBallState = GetCurrentBallState();
     const eBallState eDesiredBallState = GetDesiredBallState();
@@ -60,8 +81,7 @@ void Ball::StateMachine()
     {
         if( eDesiredBallState == eBallState::RIGHT) 
         {
-            
-            m_v2CurrentBallSpeed.x = abs(m_v2InitialSpeed.x)*-1.0f;
+            ServeBall(true);
             eNewBallState = eDesiredBallState;
         }
     }
@@ -69,7 +89,7 @@ void Ball::StateMachine()
     {
         if (eDesiredBallState == eBallState::LEFT)
         {
-            m_v2CurrentBallSpeed.x = abs(m_v2InitialSpeed.x);
+            ServeBall(false);
             eNewBallState = eDesiredBallState;
         }
     }
@@ -88,13 +108,6 @@ void Ball::StateMachine()
                 eNewBallState = eBallState::LEFT;
             }
             SetDesiredBallState(eBallState::None);
-
-            if (abs(m_v2CurrentBallSpeed.x) < m_fTopSpeed )
-            {
-                float fSpeedUpBoost = IsLastHitOnSweetSpot() ? m_fSpeedUpIncriment + 1.01f : m_fSpeedUpIncriment + 0.85f ;
-                m_v2CurrentBallSpeed.x = m_v2CurrentBallSpeed.x > 0.0f ? m_v2CurrentBallSpeed.x += fSpeedUpBoost : m_v2CurrentBallSpeed.x -= fSpeedUpBoost;
-            }
-            m_v2CurrentBallSpeed.x *= -1.0f;
         }
         else if( eDesiredBallState == eBallState::GoalOnPlayer1)
         {
@@ -149,8 +162,10 @@ void Ball::OnBatCollision()
     else
     {
         SetDesiredBallState(eBallState::HitBallLeft);
-         SetLastCollisiontype( eCollisionType::CollisionWithPlayer2);
+        SetLastCollisiontype( eCollisionType::CollisionWithPlayer2);
     }
+
+    ReboundFromBat();
 }
 
 //----------------------------------------------------------
@@ -182,15 +197,16 @@ void Ball::OnScoreGoal(const bool isLeft)
         {
             SetDesiredBallState(eBallState::GoalOnPlayer2);
         }
+
         SetLastCollisiontype( eCollisionType::CollisionWithGoalZone);
-        
 }
 
 //----------------------------------------------------------
 
 void Ball::UpdateBallTrail(const int64 iSimFrame)
 {
-    if (iSimFrame % 3 == 0)
+    constexpr uint8 iFramesBetweenVFXDraw = 3;
+    if (iSimFrame % iFramesBetweenVFXDraw == 0)
     {
         for (int8 i = GetTrailShapeArrayLength(); i >= 0; i --)
         {

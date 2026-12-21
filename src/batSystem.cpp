@@ -1,11 +1,6 @@
 #include <headers/batSystem.h>
 #include<iostream>
 
-BatSystem::BatSystem()
-{
-    //does nothing for now, maybe does nothing forever, IDK
-}
-
 //-----------------------------------------------------------------
 
 eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTuple, std::shared_ptr<Bat> pBat)
@@ -121,8 +116,6 @@ void BatSystem::HandleBallAttachements(const DataStruct& rTuple)//you spicy boy 
 
 void BatSystem::AttachBallToBat(const DataStruct& rTuple, std::shared_ptr<Bat> pBat)
 {
-    
-    //rTuple.pBall->StateMachine();
     rTuple.pBall->SetYSpeed(pBat->GetVelocity()*-1.9f);
 
     const sf::Vector2f vBatPosition = pBat->GetShape().getPosition();

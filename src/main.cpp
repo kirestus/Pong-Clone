@@ -7,8 +7,6 @@
 
     int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
     {
-
-        // Call this function at the very beginning of main
         DataStruct DataTuple; 
         GameScreen GameLoop(DataTuple);
 
@@ -45,7 +43,6 @@ void set_working_directory_to_executable_path() {
 
 
 int main(int argc, char** argv) {
-    // Call this function at the very beginning of main
     set_working_directory_to_executable_path();
     DataStruct DataTuple; 
     GameScreen GameLoop(DataTuple);
