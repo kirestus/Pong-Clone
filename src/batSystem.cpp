@@ -154,8 +154,7 @@ void BatSystem::HandleBallAttachements(const DataStruct& rTuple)//you spicy boy 
 void BatSystem::AttachBallToBat(const DataStruct& rTuple, std::shared_ptr<Bat> pBat)
 {
     rTuple.pBall->SetYSpeed(pBat->GetVelocity()*-1.9f);
-    rTuple.pBall->SetLastHitOnSweetSpot(false);
-    
+
     const sf::Vector2f vBatPosition = pBat->GetShape().getPosition();
     constexpr float offset = 20.0f;
     const float fOffset = pBat->GetPlayerNumber() == ePlayerNumber::PLAYER1  ? offset : offset *-1 ;

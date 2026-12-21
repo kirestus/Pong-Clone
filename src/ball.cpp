@@ -43,6 +43,7 @@ void Ball::ReboundFromBat(const float fCollisionDelta, const float fBatVelocity)
 void Ball::ServeBall(bool bIsPlayer1)
 {
     m_v2CurrentBallSpeed.x = bIsPlayer1 ? abs(m_v2InitialSpeed.x)*-1.0f : abs(m_v2InitialSpeed.x);
+    SetLastHitOnSweetSpot(false);
 
     return;
 }
