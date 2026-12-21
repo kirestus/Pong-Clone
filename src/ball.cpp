@@ -52,6 +52,7 @@ void Ball::DetermineBallState()
             eNewBallState = eBallState::LEFT;
         }
     }
+    
     if (eCurrentBallState == eBallState::ResetGamePosition )
     {
         m_sShape.setPosition(m_vBallVector.x ,m_vBallVector.y);

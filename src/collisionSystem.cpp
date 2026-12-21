@@ -120,11 +120,10 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         
         rTuple.pBall->OnBatCollision();
 
-        const float fCollisionDelta = abs(rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
-        const bool bIsHittingSweetSpot = fCollisionDelta < g_fSWEET_SPOT_SIZE; 
+        const float fCollisionDelta = (rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
+        const bool bIsHittingSweetSpot = abs(fCollisionDelta) < g_fSWEET_SPOT_SIZE; 
         rTuple.pBall->SetLastHitOnSweetSpot(bIsHittingSweetSpot);
-
-        rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() + (pBat->GetVelocity()* 0.8 ));
+        rTuple.pBall->SetYSpeed( rTuple.pBall->GetYSpeed() - (fCollisionDelta) *10.0f - pBat->GetVelocity()* 0.8f );
 
         pBat->SetLastHitFrame(iSimFrame);
         

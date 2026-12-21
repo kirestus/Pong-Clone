@@ -15,11 +15,22 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
         if ( rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer2 )//currently this only works for p2
         {
             rTuple.pBall->SetDesiredBallState(eBallState::LEFT);
-            return eBatMoveDirection::UP;
         }
         
+        if(rTuple.pBall->GetShape().getPosition().x< rTuple.fScreenWidth / 2)
+        {
+            if(rTuple.pBat2->GetPosition().y < rTuple.fScreenHeight / 2 - 100)
+            {
+               return eBatMoveDirection::DOWN; 
+            }
+            else if(rTuple.pBat2->GetPosition().y > rTuple.fScreenHeight / 2 + 100)
+            {
+               return eBatMoveDirection::UP; 
+            }
+            return eBatMoveDirection::NONE;
 
-        if(rTuple.pBall->GetShape().getPosition().y - 90 > pBat->GetPosition().y)
+        }
+        else if(rTuple.pBall->GetShape().getPosition().y - 90 > pBat->GetPosition().y)
         {
             return eBatMoveDirection::DOWN;
         }
@@ -27,6 +38,8 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
         {
             return eBatMoveDirection::UP;
         }
+
+        return eBatMoveDirection::NONE;
         //Check Ball Position and move accordingly instead of listening to user inputs
     }
     else
