@@ -119,6 +119,7 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             if(rTuple.pDesiredWorldState->GetDesiredGameState() == eGameState::Reset)
             {
                 rTuple.pCogGameState->SetScore(0,0); 
+                UpdateScoreText(rTuple);
             }
         }
 
@@ -227,10 +228,6 @@ std::string GameScreen::SetScoreText(const uint8 &iPlayer1Score, const uint8 &iP
 
 void GameScreen::UpdateScoreText(const DataStruct& rTuple)
 {
-    if (rTuple.pCurrentWorldState->GetCurrentGameState() != eGameState::Running)
-    {
-        return;
-    }
     const std::string scoreString = GameScreen::SetScoreText(rTuple.pCogGameState->GetScore()[0],rTuple.pCogGameState->GetScore()[1]);
     rTuple.pScoreText->setString(sf::String(scoreString));
     if ( m_lLastGoalScoredFrame+30 >= rTuple.pCogGameState->GetCurrentSimFrame() )

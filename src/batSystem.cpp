@@ -15,16 +15,15 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
         if ( rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer2 )//currently this only works for p2
         {
             rTuple.pBall->SetDesiredBallState(eBallState::LEFT);
-            //ShootButtonCommand(ePlayerNumber::PLAYER2,eBatMoveDirection::UP);
             return eBatMoveDirection::UP;
         }
         
 
-        if(rTuple.pBall->GetShape().getPosition().y - 50 > pBat->GetPosition().y)
+        if(rTuple.pBall->GetShape().getPosition().y - 90 > pBat->GetPosition().y)
         {
             return eBatMoveDirection::DOWN;
         }
-        else if(rTuple.pBall->GetShape().getPosition().y + 50 < pBat->GetPosition().y)
+        else if(rTuple.pBall->GetShape().getPosition().y + 90 < pBat->GetPosition().y)
         {
             return eBatMoveDirection::UP;
         }

@@ -93,7 +93,7 @@ void Ball::DetermineBallState()
             eNewBallState = eDesiredBallState;
         }
     }
-    else if(eCurrentBallState == eBallState::LEFT || eCurrentBallState == eBallState::RIGHT )
+    else // assuming its moving left or right or colliding
     {
         
         if ( eDesiredBallState == eBallState::HitBallLeft || eDesiredBallState == eBallState::HitBallRight )
