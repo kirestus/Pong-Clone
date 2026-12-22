@@ -1,4 +1,4 @@
-#include <headers/inputHandler.h>
+#include <commands/inputHandler.h>
 #include <iostream>
 
 static constexpr int g_iStickDeadZone = 10;

@@ -1,5 +1,5 @@
 #pragma once
-#include <headers/command.h>
+#include <commands/command.h>
 #include <headers/dataStruct.h>
 #include <queue>
 

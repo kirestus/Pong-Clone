@@ -27,6 +27,8 @@ include_directories(
 file(GLOB all_SRCS
         "${PROJECT_SOURCE_DIR}/src/headers/*.h"
         "${PROJECT_SOURCE_DIR}/src/headers/*.hpp"
+        "${PROJECT_SOURCE_DIR}/src/commands/*.h"
+        "${PROJECT_SOURCE_DIR}/src/commands/*.cpp"
         "${PROJECT_SOURCE_DIR}/src/*.cpp"
         "${PROJECT_SOURCE_DIR}/src/*.c"
         "${PROJECT_SOURCE_DIR}/src/fonts/*.ttf"

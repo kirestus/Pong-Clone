@@ -220,7 +220,7 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             rTuple.pBat2->UpdateHitVFX(iSimFrame,rTuple.pBall->IsLastHitOnSweetSpot());  
         }
 
-        HandleEvents(rTuple, pCommandQueue);
+        HandleEvents(rTuple, pCommandQueue, pInputHandler);
         RenderElements(rTuple);
         
         rTuple.pRenderWindow->display();
@@ -499,7 +499,7 @@ void GameScreen::UpdateWallBounceVFX(const DataStruct& rTuple, uint8 iTotalFrame
 
 //------------------------------------------------------------
 
-void GameScreen::HandleEvents(const DataStruct& rTuple, std::shared_ptr<CommandQueue> pCommandQueue)
+void GameScreen::HandleEvents(const DataStruct& rTuple,const std::shared_ptr<CommandQueue>& pCommandQueue, const std::unique_ptr<InputHandler>& pInputHandler)
 {
     sf::Event event;
     while (rTuple.pRenderWindow->pollEvent(event))
@@ -509,7 +509,7 @@ void GameScreen::HandleEvents(const DataStruct& rTuple, std::shared_ptr<CommandQ
             rTuple.pRenderWindow->close();
         }
 
-        Command* command = m_hInputHandler.HandleInput( &event, rTuple.pCogGameState->GetisWinConditionMet());
+        Command* command = pInputHandler->HandleInput( &event, rTuple.pCogGameState->GetisWinConditionMet());
         if (command) 
         {  
             command->execute(rTuple);

@@ -4,11 +4,11 @@
 #include <SFML/Audio.hpp>
 #include <headers/gameScreen.h>
 #include <headers/dataStruct.h>
-#include <headers/inputHandler.h>
-#include <headers/commandQueue.h>
 #include <headers/gameState.h>
 #include <headers/collision.h>
 #include <headers/alias.h>
+#include <commands/inputHandler.h>
+#include <commands/commandQueue.h>
 
 
 class GameScreen 
@@ -18,7 +18,7 @@ public:
     GameScreen( const DataStruct& );
 
 
-    void HandleEvents(const DataStruct& rTuple, const std::shared_ptr<CommandQueue> pCommandQueue);
+    void HandleEvents(const DataStruct& rTuple, const std::shared_ptr<CommandQueue>& pCommandQueue,const std::unique_ptr<InputHandler>& pInputHandler);
     void RenderElements(const DataStruct& rTuple);
 
     void SetLastCollisionType(eCollisionType eJustHit){m_eLastCollisionType = eJustHit ;}
@@ -53,8 +53,6 @@ private:
     bool m_bShouldUpdateScore = true;
     sf::Clock m_TextFadeOutTimer;
     eCollisionType m_eLastCollisionType;
-    InputHandler m_hInputHandler;
-    //CommandQueue m_hCommandQueue;
 
     sf::Vector2f m_vScreenCenter;
     sf::Clock m_hClock;
