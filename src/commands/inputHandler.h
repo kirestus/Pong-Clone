@@ -29,7 +29,7 @@ private:
     Command_Input* m_pPlayer1ButtonShoot = new ShootButtonCommand(ePlayerNumber::PLAYER1, eBatMoveDirection::NONE);
     Command_Input* m_pPlayer2ButtonShoot = new ShootButtonCommand(ePlayerNumber::PLAYER2, eBatMoveDirection::NONE);;
     
-    Command_Input* m_pPressKeyNum1 = new ToggleSFXCommand;
+    Command_Input* m_pPressKeyNum1 = new ToggleAttractModeCommand;
     Command_Input* m_pPressKeyNum2 = new DebugTextBallStateCommand ;
     Command_Input* m_pPressKeyNum3 = new DebugTextGameStateCommand;
     Command_Input* m_pPressKeyNum4 = new TogglePlayer2AIControl ;

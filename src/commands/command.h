@@ -310,3 +310,13 @@ class AudioEventCommand : public Command
 
 //----------------------------------------------------------
 
+class ToggleAttractModeCommand : public Command_Input
+{
+  public:
+  virtual void execute(const DataStruct& rTuple)
+  {
+    const bool bIsAiControlled = rTuple.pBat1->GetIsAIControlled();
+    rTuple.pBat1->SetIsAIControlled(!bIsAiControlled);
+    rTuple.pBat2->SetIsAIControlled(!bIsAiControlled);
+  }
+};
