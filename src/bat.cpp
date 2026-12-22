@@ -13,6 +13,11 @@ Bat::Bat(const sf::Vector2f vPosition , const ePlayerNumber ePlayer)
     {
         m_bIsAIControlled = true;
     }
+
+    if (ePlayer == ePlayerNumber::PLAYER1)
+    {
+        m_bIsAIControlled = true;
+    }
 }
 
 //-----------------------------------------------------------------
@@ -59,11 +64,7 @@ bool Bat::IsBouncing()
 
 void Bat::UpdateHitVFX(const int iSimFrame, bool bHitSweetSpot )
 {
-    //pass tuple to this instead of all this other shit
     constexpr int iFXFrameTime = 20;
-
-    //todo change color to more of a red the closer to the edge of the paddle that the ball is hit
-    //i will later tie this into ball control so hits near the edge have more spread and the middle is the sweet spot
 
     for(int8 i = m_iHitFXArrayLength; i >= 0 ; i--)
     {
@@ -78,7 +79,6 @@ void Bat::UpdateHitVFX(const int iSimFrame, bool bHitSweetSpot )
                 m_FXShape[i].setScale(sf::Vector2f(1.0f,1.0f));
             }
             
-            // TODO: pass the data tuple instead and get the sweetspot hit
             sf::Color FillColor;
             if(GetPlayerNumber()== ePlayerNumber::PLAYER1)
             {
@@ -103,7 +103,6 @@ void Bat::UpdateHitVFX(const int iSimFrame, bool bHitSweetSpot )
         }
         else
         {
-            // todo: going to tie the scale back on the x to the balls speed on hit
             m_FXShape[i].scale(sf::Vector2f(0.85f,0.99f));
         }
 

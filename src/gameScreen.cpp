@@ -127,6 +127,7 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
         std::unique_ptr<BatSystem> pBatSystem = std::make_unique<BatSystem>();
         std::unique_ptr<PadUtils> pPadUtils = std::make_unique<PadUtils>();
         std::unique_ptr<CollisionSystem> pCollisionSystem = std::make_unique<CollisionSystem>();
+        std::shared_ptr<CommandQueue> pCommandQueue = std::make_shared<CommandQueue>();
 
         std::shared_ptr<Bat> pBatArray[2]{rTuple.pBat1,rTuple.pBat2};
 
@@ -189,6 +190,12 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             UpdateScoreText(rTuple);
         }
 
+        if(rTuple.pBall->GetCurrentBallState()==eBallState::AtPlayer1 || rTuple.pBall->GetCurrentBallState()==eBallState::AtPlayer2)
+        {
+            pCommandQueue->QueueCommand(pCommandQueue->m_pShootBallP1);
+            pCommandQueue->QueueCommand(pCommandQueue->m_pShootBallP2);
+        }
+
         const bool bUpdatedUiText = UpdateUIText( bIsGameOver, !bIsRunning, rTuple );
 
         DimMiddleLine(rTuple, bUpdatedUiText || rTuple.pCogGameState->IsScreenShaking());
@@ -202,7 +209,7 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             rTuple.pBat2->UpdateHitVFX(iSimFrame,rTuple.pBall->IsLastHitOnSweetSpot());  
         }
 
-        HandleEvents(rTuple);
+        HandleEvents(rTuple, pCommandQueue);
         RenderElements(rTuple);
         
         rTuple.pRenderWindow->display();
@@ -291,15 +298,29 @@ bool GameScreen::UpdateUIText(const bool bIsGameOver, const bool bIsPaused, cons
         }
         else if (bIsPaused && !bIsGameOver)
         {
-            UpdateHudText(rTuple,std::string("SPACE TO UNPAUSE:"));
+            UpdateHudText(rTuple,std::string("PAUSED"));
         }
-        else if (rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer1)
+        else if (rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer1 && rTuple.pBat1->GetIsAIControlled()==false )
         {
-            UpdateHudText(rTuple,"PRESS F TO SERVE:");
+            if(rTuple.pCogGameState->GetScore()[0] < 1)
+            {
+                UpdateHudText(rTuple,"PRESS [F] TO SERVE:");
+            }
+            else
+            {
+                UpdateHudText(rTuple,"PLAYER 1 SCORES!:");
+            }
         }
         else if (rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer2 )
         {
-            UpdateHudText(rTuple,"PRESS / TO SERVE:");
+            if(rTuple.pCogGameState->GetScore()[1] <= 1 && rTuple.pBat2->GetIsAIControlled()==false)
+            {
+                UpdateHudText(rTuple,"PRESS [/] TO SERVE:");
+            }
+            else
+            {
+                UpdateHudText(rTuple,"PLAYER 2 SCORES!:");
+            }
         }
         else if (!rTuple.pCogGameState->GetShouldPlaySFX())
         {
@@ -467,7 +488,7 @@ void GameScreen::UpdateWallBounceVFX(const DataStruct& rTuple, uint8 iTotalFrame
 
 //------------------------------------------------------------
 
-void GameScreen::HandleEvents(const DataStruct& rTuple)
+void GameScreen::HandleEvents(const DataStruct& rTuple, std::shared_ptr<CommandQueue> pCommandQueue)
 {
     sf::Event event;
     while (rTuple.pRenderWindow->pollEvent(event))
@@ -483,6 +504,7 @@ void GameScreen::HandleEvents(const DataStruct& rTuple)
             command->execute(rTuple);
         }
     }
+    pCommandQueue->ProcessCommands(rTuple);
 }
 
 //------------------------------------------------------------

@@ -12,23 +12,20 @@ eBatMoveDirection BatSystem::CaclulateCurrentMoveDirection(const DataStruct& rTu
 
     if(pBat->GetIsAIControlled())
     {
-        if ( rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer2 )//currently this only works for p2
+        const ePlayerNumber playerNumber = pBat->GetPlayerNumber();
+
+        if(rTuple.pBall->GetCurrentBallState() == eBallState::LEFT && playerNumber == ePlayerNumber::PLAYER2
+        || rTuple.pBall->GetCurrentBallState() == eBallState::RIGHT && playerNumber == ePlayerNumber::PLAYER1)
         {
-            rTuple.pBall->SetDesiredBallState(eBallState::LEFT); //TODO: find a better way to do this
-        }
-        
-        if(rTuple.pBall->GetShape().getPosition().x< rTuple.fScreenWidth / 2)
-        {
-            if(rTuple.pBat2->GetPosition().y < rTuple.fScreenHeight / 2 - 100)
+            if(pBat->GetPosition().y < rTuple.fScreenHeight / 2 - 100)
             {
                return eBatMoveDirection::DOWN; 
             }
-            else if(rTuple.pBat2->GetPosition().y > rTuple.fScreenHeight / 2 + 100)
+            else if(pBat->GetPosition().y > rTuple.fScreenHeight / 2 + 100)
             {
                return eBatMoveDirection::UP; 
             }
             return eBatMoveDirection::NONE;
-
         }
         else if(rTuple.pBall->GetShape().getPosition().y - 90 > pBat->GetPosition().y)
         {
@@ -136,20 +133,6 @@ std::shared_ptr<Bat> BatSystem::WhichBatShouldBallAttatchTo(const DataStruct& rT
 
 //-----------------------------------------------------------------
 
-void BatSystem::HandleBallAttachements(const DataStruct& rTuple)//you spicy boy ;)
-{
-    if ( rTuple.pBall->GetCurrentBallState() == eBallState::AtPlayer1 )
-    {
-        AttachBallToBat(rTuple, rTuple.pBat1);
-    }
-    else
-    {
-        AttachBallToBat(rTuple, rTuple.pBat2);
-    }
-
-}
-
-//-----------------------------------------------------------------
 
 void BatSystem::AttachBallToBat(const DataStruct& rTuple, std::shared_ptr<Bat> pBat)
 {

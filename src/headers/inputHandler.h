@@ -32,7 +32,7 @@ private:
     Command_Input* m_pPressKeyNum1 = new ToggleSFXCommand;
     Command_Input* m_pPressKeyNum2 = new DebugTextBallStateCommand ;
     Command_Input* m_pPressKeyNum3 = new DebugTextGameStateCommand;
-    Command_Input* m_pPressKeyNum4 = new PauseMusicCommand ;
+    Command_Input* m_pPressKeyNum4 = new TogglePlayer2AIControl ;
     Command_Input* m_pPressKeyNum5 = new PauseMusicCommand ;
     Command_Input* m_pPressKeyNum0 = new ResetGameCommand ;
     

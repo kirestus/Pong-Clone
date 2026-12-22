@@ -139,7 +139,7 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
 
         const int iSimFrame = rTuple.pCogGameState->GetCurrentSimFrame();
 
-        rTuple.pBall->OnWallCollision(true, rTuple.fScreenHeight);
+        rTuple.pBall->OnWallCollision(rTuple.fScreenHeight);
         bool bHitTop =  eCollidingwith == eCollisionType::CollisionWithTopWall;
         rTuple.pCogGameState->SetBallLastHitTop(bHitTop);//maybe i can just query the last hit result from the ball instead?
 

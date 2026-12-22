@@ -1,7 +1,9 @@
+#pragma once
+
 #include <headers/dataStruct.h>
 #include <headers/debugText.h>
-#include <headers/alias.h>
 #include <iostream>
+
 
 class Command
 {  
@@ -45,7 +47,6 @@ class Command_Joystick : public Command_Input
 
 //----------------------------------------------------------
 
-//TODO: dont want this in a header file
 class JoystickMovementCommand : public Command_Joystick
 {
   public:
@@ -235,7 +236,16 @@ public:
 };
 
 //----------------------------------------------------------
+class TogglePlayer2AIControl : public Command_Input
+{
+public:
+  virtual void execute(const DataStruct& rTuple)
+  {
+    rTuple.pBat2->SetIsAIControlled(!rTuple.pBat2->GetIsAIControlled());
+  }
+};
 
+//----------------------------------------------------------
 class PauseMusicCommand : public Command_Input
 {
 public:

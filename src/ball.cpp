@@ -2,6 +2,9 @@
 #include <assert.h>
 
 static constexpr float g_BALLSIZE = 20.0f;
+static constexpr float g_SpeedUpBoostOnBasicHit = 600.0f; // Make These Globals In a config file
+static constexpr float g_SpeedUpBoostOnSweetSpotHit = 750.0f; // Make These Globals In a config file
+
 Ball::Ball(std::shared_ptr<sf::View> pView)
 {
     
@@ -32,7 +35,8 @@ void Ball::ReboundFromBat(const float fCollisionDelta, const float fBatVelocity)
 
     if (abs(m_v2CurrentBallSpeed.x) < m_fTopSpeed )
     {
-        float fSpeedUpBoost = IsLastHitOnSweetSpot() ? m_fSpeedUpIncriment + 1.01f : m_fSpeedUpIncriment + 0.85f ;
+
+        float fSpeedUpBoost = IsLastHitOnSweetSpot() ? g_SpeedUpBoostOnSweetSpotHit : g_SpeedUpBoostOnBasicHit  ;
         m_v2CurrentBallSpeed.x = m_v2CurrentBallSpeed.x > 0.0f ? m_v2CurrentBallSpeed.x += fSpeedUpBoost : m_v2CurrentBallSpeed.x -= fSpeedUpBoost;
     }
     SetXSpeed( GetXSpeed()*-1.0 );
@@ -58,11 +62,11 @@ void Ball::DetermineBallState()
 
     if (eDesiredBallState == eBallState::None )
     {
-        if (m_v2CurrentBallSpeed.x < 0)
+        if (GetXSpeed() < 0)
         {
             eNewBallState = eBallState::RIGHT;
         }
-        else
+        else if(GetXSpeed() > 0)
         {
             eNewBallState = eBallState::LEFT;
         }
@@ -187,7 +191,7 @@ void Ball::OnBatCollision(const float fCollisionDelta, const float fBatVelocity)
 
 //----------------------------------------------------------
 
-void Ball::OnWallCollision(const bool isColliding, const float fScreenHeight)
+void Ball::OnWallCollision(const float fScreenHeight)
 {
 
     if( m_vBallTranslationPosition.y < fScreenHeight/2.0f)

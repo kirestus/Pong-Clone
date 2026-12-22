@@ -45,7 +45,7 @@ public:
     void UpdateBallPosition(const float, const bool);
 
     void OnBatCollision(const float fCollisionDelta, const float fBatVelocity);
-    void OnWallCollision( const bool, const float );
+    void OnWallCollision( const float );
     void OnScoreGoal( const bool );
 
     void SetLastHitOnSweetSpot(bool isSweet){m_bIsLastHitOnSweetSpot = isSweet ;}
@@ -77,7 +77,7 @@ private:
     const sf::Vector2f m_v2InitialSpeed = sf::Vector2f(7000.0f,6000.0f);
     const sf::Vector2f m_SpeedAfterServing = sf::Vector2f(7000.0f,00.0f);
     sf::Vector2f m_v2CurrentBallSpeed = m_v2InitialSpeed;
-    static constexpr float m_fSpeedUpIncriment = 600.0f;
+    //static constexpr float m_fSpeedUpIncriment = 600.0f;
 
     bool m_bIsLastHitOnSweetSpot = false;
 
