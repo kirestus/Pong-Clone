@@ -83,13 +83,14 @@ static uint16 CalculateFrameRate(const DataStruct& rTuple)
 
 int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock)
 {
-    float fStank = 1200.0f;
     rTuple.pGameMusic->pause();
     rTuple.pGameMusic->setLoop(true);
-    rTuple.pBall->SetYSpeed(fStank);
 
     rTuple.pRenderWindow->setMouseCursorVisible(false);
     rTuple.pRenderWindow->setView(*rTuple.pView);
+    
+    std::shared_ptr<CommandQueue> pCommandQueue = std::make_shared<CommandQueue>();
+    std::unique_ptr<InputHandler> pInputHandler = std::make_unique<InputHandler>();
 
 
     while (rTuple.pRenderWindow->isOpen())
@@ -104,8 +105,8 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
         rTuple.pRenderWindow->setFramerateLimit(CalculateFrameRate(rTuple));
         
         const bool bIsRunning = rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Running;
-        const bool bIsGameOver = rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::GameOver
-        || rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Reset;
+        const bool bIsGameOver = rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::GameOver;
+        //|| rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Reset;
 
         
         if (rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Boot 
@@ -127,7 +128,7 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
         std::unique_ptr<BatSystem> pBatSystem = std::make_unique<BatSystem>();
         std::unique_ptr<PadUtils> pPadUtils = std::make_unique<PadUtils>();
         std::unique_ptr<CollisionSystem> pCollisionSystem = std::make_unique<CollisionSystem>();
-        std::shared_ptr<CommandQueue> pCommandQueue = std::make_shared<CommandQueue>();
+
 
         std::shared_ptr<Bat> pBatArray[2]{rTuple.pBat1,rTuple.pBat2};
 
@@ -192,9 +193,19 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
 
         if(rTuple.pBall->GetCurrentBallState()==eBallState::AtPlayer1 || rTuple.pBall->GetCurrentBallState()==eBallState::AtPlayer2)
         {
-            pCommandQueue->QueueCommand(pCommandQueue->m_pShootBallP1);
-            pCommandQueue->QueueCommand(pCommandQueue->m_pShootBallP2);
+            if( pBat->GetIsAIControlled() )
+            {
+                pCommandQueue->QueueCommand(pCommandQueue->m_pShootBallP1);
+                pCommandQueue->QueueCommand(pCommandQueue->m_pShootBallP2);
+            }
+
         }
+
+        if(rTuple.pBall->GetCurrentBallState()==eBallState::ServeBall)
+        {
+            pCommandQueue->QueueCommand(pCommandQueue->m_pAudioEventLaunchBall);
+        }
+        
 
         const bool bUpdatedUiText = UpdateUIText( bIsGameOver, !bIsRunning, rTuple );
 

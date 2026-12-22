@@ -143,3 +143,5 @@ void BatSystem::AttachBallToBat(const DataStruct& rTuple, std::shared_ptr<Bat> p
     const float fOffset = pBat->GetPlayerNumber() == ePlayerNumber::PLAYER1  ? offset : offset *-1 ;
     rTuple.pBall->SetBallTranslationPosition(sf::Vector3f( vBatPosition.x + fOffset, vBatPosition.y, 0.0f));
 }
+
+//------------------------------------------------------------------

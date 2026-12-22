@@ -48,6 +48,7 @@ void Ball::ServeBall(bool bIsPlayer1)
 {
     m_v2CurrentBallSpeed.x = bIsPlayer1 ? abs(m_v2InitialSpeed.x)*-1.0f : abs(m_v2InitialSpeed.x);
     SetLastHitOnSweetSpot(false);
+    
 
     return;
 }
@@ -97,21 +98,17 @@ void Ball::DetermineBallState()
     {
         eNewBallState = eBallState::AtPlayer2;
     }
-    else if (eCurrentBallState == eBallState::AtPlayer1 )
+    else if (eCurrentBallState == eBallState::AtPlayer1 || eCurrentBallState == eBallState::AtPlayer2)
     {
-        if( eDesiredBallState == eBallState::RIGHT) 
+        if( eDesiredBallState == eBallState::ServeBall) 
         {
-            ServeBall(true);
-            eNewBallState = eDesiredBallState;
+            ServeBall(eCurrentBallState == eBallState::AtPlayer1);
+            eNewBallState = eBallState::ServeBall;
         }
     }
-    else if (eCurrentBallState == eBallState::AtPlayer2)
+    else if (eCurrentBallState == eBallState::ServeBall)
     {
-        if (eDesiredBallState == eBallState::LEFT)
-        {
-            ServeBall(false);
-            eNewBallState = eDesiredBallState;
-        }
+        SetDesiredBallState(eBallState::None);
     }
     else // assuming its moving left or right or colliding
     {

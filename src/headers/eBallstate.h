@@ -15,4 +15,5 @@ enum class eBallState : uint8
     GoalOnPlayer1,
     GoalOnPlayer2,
     ResetGamePosition,
+    ServeBall,
 };

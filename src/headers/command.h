@@ -133,22 +133,7 @@ public:
     {
       pBattPointer->SetLastHitFrame(rTuple.pCogGameState->GetCurrentSimFrame());
       
-      const bool bIsPlayerOneHoldingBall = m_ePlayer == ePlayerNumber::PLAYER1;
-
-      if(bIsPlayerOneHoldingBall)
-      {
-        rTuple.pBall->SetDesiredBallState(eBallState::RIGHT);
-      }
-      else
-      {
-        rTuple.pBall->SetDesiredBallState(eBallState::LEFT);
-      }
-
-      //not crazy about playing the sound effect based on the input::
-      if (rTuple.pCogGameState->GetShouldPlaySFX())
-      {
-        rTuple.pSpitBallSoundEffect->play();
-      }
+      rTuple.pBall->SetDesiredBallState(eBallState::ServeBall);
     }
   }
 };
@@ -310,7 +295,17 @@ public:
 
 
 //----------------------------------------------------------
-
+class AudioEventCommand : public Command
+{
+  public:
+    virtual void execute(const DataStruct& rTuple)
+    {
+     if (rTuple.pCogGameState->GetShouldPlaySFX())
+      {
+        rTuple.pSpitBallSoundEffect->play();
+      }
+    }
+};
 
 
 //----------------------------------------------------------
