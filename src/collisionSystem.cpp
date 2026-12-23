@@ -115,22 +115,13 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
     {
         const bool bIsCollidingWithP1 = eCollidingwith == eCollisionType::CollisionWithPlayer1;
         const std::shared_ptr<Bat> pBat = bIsCollidingWithP1 ? rTuple.pBat1 : rTuple.pBat2 ;
-        const eBallState eBallGoingDir = bIsCollidingWithP1 ? eBallState::RIGHT : eBallState::LEFT;
         const sf::Vector3f ballPosition(rTuple.pBall->GetTranslationPosition().x,rTuple.pBall->GetTranslationPosition().y,100.0f);
         
         const float fCollisionDelta = (rTuple.pBall->GetShape().getPosition().y - pBat->GetShape().getPosition().y) ;
 
-
         rTuple.pBall->OnBatCollision(fCollisionDelta,pBat->GetVelocity());
         pBat->SetLastHitFrame(iSimFrame);
         
-        //TODO: maybe i could make the sound effects fire an event instead
-        sf::Sound* pPlayThisSound = eBallGoingDir != eBallState::LEFT ? rTuple.pPlayer1SoundEffect :rTuple.pPlayer2SoundEffect;
-        pPlayThisSound->setPosition(ballPosition);
-        if (rTuple.pCogGameState->GetShouldPlaySFX())
-        {
-            pPlayThisSound->play();
-        }
         break;
     }
     case eCollisionType::CollisionWithBottomWall:
@@ -140,17 +131,6 @@ void CollisionSystem::HandleCollisions(const DataStruct &rTuple, const eCollisio
         const int iSimFrame = rTuple.pCogGameState->GetCurrentSimFrame();
 
         rTuple.pBall->OnWallCollision(rTuple.fScreenHeight);
-        bool bHitTop =  eCollidingwith == eCollisionType::CollisionWithTopWall;
-        rTuple.pCogGameState->SetBallLastHitTop(bHitTop);//maybe i can just query the last hit result from the ball instead?
-
-        if (rTuple.pCogGameState->GetShouldPlaySFX())
-        {
-            const float fPitchShift = 0.8 + (abs(rTuple.pBall->GetYSpeed()/30000));
-            rTuple.pHitWallSoundEffect->setVolume(abs(rTuple.pBall->GetYSpeed()/100));
-            rTuple.pHitWallSoundEffect->setPitch(fPitchShift);
-            rTuple.pHitWallSoundEffect->play();
-        }
-
         rTuple.pCogGameState->SetSimFrameWallWasHit(iSimFrame);
         break;
 

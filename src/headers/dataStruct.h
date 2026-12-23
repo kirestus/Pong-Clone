@@ -28,7 +28,7 @@ struct DataStruct{
     std::shared_ptr<sf::View> pView = std::make_shared<sf::View>(sf::View(screenCenter, baseResolution));
 
     std::shared_ptr<Bat> pBat1 = std::make_shared<Bat>(sf::Vector2f(g_fBAT_OFFSET, pView->getSize().y/2), ePlayerNumber::PLAYER1);
-    std::shared_ptr<Bat> pBat2 = std::make_shared<Bat>(sf::Vector2f(pView->getSize(). x- g_fBAT_OFFSET, pRenderWindow->getSize().y/2), ePlayerNumber::PLAYER2);
+    std::shared_ptr<Bat> pBat2 = std::make_shared<Bat>(sf::Vector2f(pView->getSize().x - g_fBAT_OFFSET, pView->getSize().y/2), ePlayerNumber::PLAYER2);
     std::shared_ptr<Ball> pBall = std::make_shared<Ball>(pView);
 
     //---Text----

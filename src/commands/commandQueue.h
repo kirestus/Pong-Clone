@@ -14,7 +14,9 @@ public:
     void QueueCommand(Command* pCommand);
     void ProcessCommands(const DataStruct &rTuple);
 
-    AudioEventCommand* m_pAudioEventLaunchBall = new AudioEventCommand();
+    AudioEventSpitBall* m_pAudioEventLaunchBall = new AudioEventSpitBall();
+    AudioEventHitBat* m_pAudioEventHitBat = new AudioEventHitBat();
+    AudioEventHitWall* m_pAudioEventHitWall = new AudioEventHitWall();
 
     ShootButtonCommand* m_pShootBallP1 = new ShootButtonCommand(ePlayerNumber::PLAYER1 ,eBatMoveDirection::UP);
     ShootButtonCommand* m_pShootBallP2 = new ShootButtonCommand(ePlayerNumber::PLAYER2 ,eBatMoveDirection::UP);
@@ -22,6 +24,6 @@ public:
 
 private:
     std::queue<Command*>m_Command_queue;
-    Command* m_CommandArray[2];
+    Command* m_CommandArray[5];
 
 };

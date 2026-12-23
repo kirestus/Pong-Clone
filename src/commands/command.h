@@ -9,7 +9,7 @@ class Command
 {  
 public:
     virtual ~Command() {std::cout<<"Destroying Command"<<this;}
-    virtual void execute(const DataStruct& rTuple) = 0;
+    virtual void execute(const DataStruct& rTuple) = 0 ;
 };
 
 //----------------------------------------------------------
@@ -293,21 +293,6 @@ public:
   }
 };
 
-
-//----------------------------------------------------------
-class AudioEventCommand : public Command
-{
-  public:
-    virtual void execute(const DataStruct& rTuple)
-    {
-     if (rTuple.pCogGameState->GetShouldPlaySFX())
-      {
-        rTuple.pSpitBallSoundEffect->play();
-      }
-    }
-};
-
-
 //----------------------------------------------------------
 
 class ToggleAttractModeCommand : public Command_Input
@@ -320,3 +305,54 @@ class ToggleAttractModeCommand : public Command_Input
     rTuple.pBat2->SetIsAIControlled(!bIsAiControlled);
   }
 };
+
+//----------------------------------------------------------
+
+class AudioEventSpitBall : public Command
+{ 
+  public:
+    virtual void execute(const DataStruct& rTuple)
+    {
+     if (rTuple.pCogGameState->GetShouldPlaySFX())
+      {
+        rTuple.pSpitBallSoundEffect->play();
+      }
+    }
+};
+
+//----------------------------------------------------------
+
+class AudioEventHitBat : public Command
+{
+  virtual void execute(const DataStruct& rTuple)
+  {
+    sf::Sound* pPlayThisSound = rTuple.pBall->GetCurrentBallState() != eBallState::LEFT ? rTuple.pPlayer1SoundEffect :rTuple.pPlayer2SoundEffect;
+    if (rTuple.pCogGameState->GetShouldPlaySFX())
+    {
+        pPlayThisSound->play();
+    }
+  }
+};
+
+//----------------------------------------------------------
+
+class AudioEventHitWall : public Command
+{
+  public:
+  virtual void execute(const DataStruct& rTuple)
+  {
+
+    bool bHitTop = rTuple.pBall->GetLastCollisionType() == eCollisionType::CollisionWithTopWall;
+    rTuple.pCogGameState->SetBallLastHitTop(bHitTop);//maybe i can just query the last hit result from the ball instead?
+
+    if (rTuple.pCogGameState->GetShouldPlaySFX())
+    {
+        const float fPitchShift = 0.8 + (abs(rTuple.pBall->GetYSpeed()/30000));
+        rTuple.pHitWallSoundEffect->setVolume(abs(rTuple.pBall->GetYSpeed()/100));
+        rTuple.pHitWallSoundEffect->setPitch(fPitchShift);
+        rTuple.pHitWallSoundEffect->play();
+    }
+  }
+};
+
+//----------------------------------------------------------

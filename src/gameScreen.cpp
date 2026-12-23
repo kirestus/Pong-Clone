@@ -106,7 +106,6 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
         
         const bool bIsRunning = rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Running;
         const bool bIsGameOver = rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::GameOver;
-        //|| rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Reset;
 
         
         if (rTuple.pCurrentWorldState->GetCurrentGameState() == eGameState::Boot 
@@ -150,7 +149,6 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
             if (eCollidingWith != GetLastCollisionType() && bIsRunning )
             {
                 pCollisionSystem->HandleCollisions(rTuple, eCollidingWith, iSimFrame);
-
                 SetLastCollisionType(eCollidingWith);
 
                 if (eCollidingWith == eCollisionType::CollisionWithGoalZone && !bIsGameOver )
@@ -167,6 +165,14 @@ int GameScreen::UpdateGamescreen(const DataStruct& rTuple, sf::Clock &rGameClock
                     {
                         rTuple.pScoreGoalSoundEffect->play();
                     }
+                }
+                else if (eCollidingWith == eCollisionType::CollisionWithPlayer1 || eCollidingWith == eCollisionType::CollisionWithPlayer2 )
+                {
+                    pCommandQueue->QueueCommand(pCommandQueue->m_pAudioEventHitBat);
+                }
+                else if (eCollidingWith == eCollisionType::CollisionWithTopWall || eCollidingWith == eCollisionType::CollisionWithBottomWall )
+                {
+                    pCommandQueue->QueueCommand(pCommandQueue->m_pAudioEventHitWall);
                 }
             }
             else
